@@ -375,3 +375,13 @@ __pycache__/
 # Captures de poses d avant-tir (Bot/ShotWatcher.cs + shot_watcher.py) : donnees de
 # session, regenerees a chaque match.
 shot_captures.jsonl
+
+# RocketGPU : builds natifs (build-cpu/, build-cuda/) et meshes extraits du jeu (non redistribuables)
+native/*/build-*/
+native/collision_meshes/
+# Banc de duel : resultats
+duel-results/
+# Banc chaindash (GoToBot) : resultats
+ChainDash/results/
+# Banc chaindash hors jeu : sorties
+ChainDash/bench/

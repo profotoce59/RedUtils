@@ -4,8 +4,14 @@ using System.Runtime.InteropServices;
 namespace RedUtils.Interop
 {
 	/// <summary>
-	/// Liaison P/Invoke vers <c>RocketSimC</c> — la façade C plate au-dessus de RocketSim
-	/// (<c>native/RocketSimC/</c>).
+	/// Liaison P/Invoke vers <c>RocketGPUC</c> — la façade C plate au-dessus de RocketGPU, build CPU
+	/// (<c>native/RocketGPUC/</c>).
+	///
+	/// <para><b>Moteur : RocketGPU</b> (fork de RocketSim, exact au bit près contre le jeu sur
+	/// 13,9 M de ticks enregistrés). La façade reprend l'API <c>rsc_*</c> de l'ancienne
+	/// <c>RocketSimC</c> à l'identique — même structures, mêmes champs — d'où le nom de cette
+	/// classe, conservé. Deux différences : <see cref="Init"/> exige les vrais meshes (le mode
+	/// « plans seulement » n'existe plus), et <c>JumpTime</c> est arrondi au tick par la façade.</para>
 	///
 	/// <para><b>Ne jamais recopier les structures C++ de RocketSim ici.</b> <c>RocketSim::Vec</c>
 	/// est aligné sur 16 octets avec un 4e float caché (<c>_w</c>, pour le SIMD) : sa taille est
@@ -19,7 +25,7 @@ namespace RedUtils.Interop
 	/// </summary>
 	public static class RocketSimNative
 	{
-		private const string Lib = "RocketSimC";
+		private const string Lib = "RocketGPUC";
 
 		[StructLayout(LayoutKind.Sequential)]
 		public struct RSVec3
@@ -78,32 +84,16 @@ namespace RedUtils.Interop
 
 		// --- Initialisation ---
 
-		/// <param name="collisionMeshesFolder">Dossier produit par RLArenaCollisionDumper.</param>
+		/// <summary>
+		/// Initialise RocketGPU avec les meshes de collision du jeu — géométrie complète : coins,
+		/// rampes et buts compris. Idempotent et thread-safe.
+		/// </summary>
+		/// <param name="collisionMeshesFolder">Dossier contenant <c>soccar/*.cmf</c>
+		/// (RLArenaCollisionDumper, ou ceux livrés avec rlgym). Voir
+		/// <see cref="RocketSimArena.ResolveMeshDir"/>.</param>
 		/// <returns>0 si l'initialisation a réussi.</returns>
 		[DllImport(Lib, EntryPoint = "rsc_init", CharSet = CharSet.Ansi)]
 		public static extern int Init(string collisionMeshesFolder);
-
-		/// <summary>
-		/// Initialise <b>sans</b> les meshes de collision du jeu.
-		///
-		/// <para>Le sol, le plafond et les murs latéraux sont des plans construits par le code de
-		/// RocketSim, pas des meshes. Les meshes ne couvrent que les <b>coins arrondis</b>, les
-		/// <b>rampes</b> et la <b>géométrie des buts</b>. On les remplace par un triangle unique
-		/// placé au-dessus du plafond, uniquement pour satisfaire le contrôle « la liste ne doit
-		/// pas être vide ».</para>
-		///
-		/// <para><b>Reste exact</b> : la frappe voiture-balle, les rebonds sol / plafond / murs
-		/// latéraux, la balistique — donc tout ce qu'il faut pour juger un tir direct.</para>
-		///
-		/// <para><b>Devient faux, silencieusement</b> : les coins arrondis, le fond de terrain
-		/// autour des buts, l'entrée dans le but. Une balle envoyée là-bas traverse le vide.
-		/// Il faut donc juger un tir sur sa vitesse à la sortie du contact et couper la
-		/// simulation avant que la balle n'atteigne un coin — ne jamais la laisser courir
-		/// jusqu'au fond du terrain.</para>
-		/// </summary>
-		/// <returns>0 si l'initialisation a réussi.</returns>
-		[DllImport(Lib, EntryPoint = "rsc_init_planes_only")]
-		public static extern int InitPlanesOnly();
 
 		[DllImport(Lib, EntryPoint = "rsc_is_initialized")]
 		public static extern int IsInitialized();

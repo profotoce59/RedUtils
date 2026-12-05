@@ -56,15 +56,65 @@
         },
         
         {
-            "name": "Build & Launch (Debug, avec RocketSim)",
+            "name": "Build & Launch (Debug, avec RocketGPU)",
             "type": "coreclr",
             "request": "launch",
-            "preLaunchTask": "build (avec RocketSim)",
+            "preLaunchTask": "build (avec RocketGPU)",
             "program": "${workspaceFolder}/Bot/bin/Debug/net10.0/Bot.exe",
             "args": ["36969"],
             "cwd": "${workspaceFolder}/Bot",
             "stopAtEntry": false,
             "console": "integratedTerminal"
+        },
+        {
+            "name": "GoToBot : Build & Launch (Debug)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "gotobot: build",
+            "program": "${workspaceFolder}/GoToBot/bin/Debug/net10.0/GoToBot.exe",
+            "args": ["36970"],
+            "cwd": "${workspaceFolder}/GoToBot",
+            "stopAtEntry": false,
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "GoToBot : ChainDash",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "gotobot: build",
+            "program": "${workspaceFolder}/GoToBot/bin/Debug/net10.0/GoToBot.exe",
+            "args": ["36970", "--chaindash"],
+            "cwd": "${workspaceFolder}/GoToBot",
+            "stopAtEntry": false,
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "GoToBot : ChainDash (long, supersonique)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "gotobot: build",
+            "program": "${workspaceFolder}/GoToBot/bin/Debug/net10.0/GoToBot.exe",
+            "args": ["36970", "--chaindash", "--long"],
+            "cwd": "${workspaceFolder}/GoToBot",
+            "stopAtEntry": false,
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "GoToBot : ChainDash (départs lancés)",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "gotobot: build",
+            "program": "${workspaceFolder}/GoToBot/bin/Debug/net10.0/GoToBot.exe",
+            "args": ["36970", "--chaindash", "--moving"],
+            "cwd": "${workspaceFolder}/GoToBot",
+            "stopAtEntry": false,
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "GoToBot : Attach (RLBot lancé)",
+            "type": "coreclr",
+            "request": "attach",
+            "processName": "GoToBot"
         }
 
 // --- Et dans .vscode/launch.json, une configuration qui construit les deux avant de lancer ---

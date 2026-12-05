@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Drawing;
 using RedUtils.Math;
 
 namespace RedUtils
@@ -180,9 +179,6 @@ namespace RedUtils
 				bot.Controller.Handbrake = (MathF.Abs(angleToTarget) > 2 || (!PreserveSpeed && Field.DistanceBetweenPoints(nearestTurnCenter, Target) < turnRadius - 40 && SpeedFromTurnRadius(TurnRadius(bot.Me, Target)) < 400))
 											&& mySurface.Normal.Dot(Vec3.Up) > 0.9f && bot.Me.Velocity.Normalize().Dot(bot.Me.Forward) > 0.9f;
 
-				// Draws a debug line to represent the final target
-				bot.Renderer.Line3D(finalTarget, finalTarget + Field.NearestSurface(finalTarget).Normal * 200, Color.LimeGreen);
-
 				// Estimates where we'll be after dodging
 				Vec3 predictedLocation = bot.Me.LocationAfterDodge();
 				// Estimates how much time we have to dodge
@@ -277,9 +273,6 @@ namespace RedUtils
 				}
 			}
 
-			// Draws a debug line to represent the target
-			bot.Renderer.Line3D(Field.LimitToNearestSurface(Target), Field.LimitToNearestSurface(Target) + targetSurface.Normal * 200, Color.LimeGreen);
-			
 			// Prevents this action from being interrupted during a dodge
 			Interruptible = Action == null || Action.Interruptible;
 

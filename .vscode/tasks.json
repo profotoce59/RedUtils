@@ -24,26 +24,48 @@
             "problemMatcher": "$msCompile"
         },
         {
-            "label": "rocketsim: configure",
+            "label": "rocketgpu: build natif",
             "type": "shell",
-            "options": { "cwd": "${workspaceFolder}/native/RocketSimC" },
-            "windows": { "command": "cmake -B build -S . -A x64" },
-            "problemMatcher": []
+            "windows": { "command": "powershell -ExecutionPolicy Bypass -File ${workspaceFolder}/native/build-native.ps1" },
+            "problemMatcher": "$msCompile",
+            "detail": "Clone RocketGPU (../refs), meshes, RocketGPUC (bot, CPU) et RocketGPUBatch (duel, CUDA)."
         },
         {
-            "label": "rocketsim: build",
+            "label": "rocketgpu: build natif (sans CUDA)",
             "type": "shell",
-            "options": { "cwd": "${workspaceFolder}/native/RocketSimC" },
-            "command": "cmake --build build --config Release",
-            "dependsOn": "rocketsim: configure",
-            "problemMatcher": "$gcc"
+            "windows": { "command": "powershell -ExecutionPolicy Bypass -File ${workspaceFolder}/native/build-native.ps1 -SkipCuda" },
+            "problemMatcher": "$msCompile"
         },
         {
-            "label": "build (avec RocketSim)",
+            "label": "build (avec RocketGPU)",
             "dependsOrder": "sequence",
-            "dependsOn": ["rocketsim: build", "build"],
+            "dependsOn": ["rocketgpu: build natif (sans CUDA)", "build"],
             "problemMatcher": [],
-            "detail": "Natif puis C#. Bot.csproj recopie la bibliothèque dans le dossier de sortie."
+            "detail": "Natif puis C#. Bot.csproj recopie RocketGPUC.dll et les meshes dans le dossier de sortie."
         },
+        {
+            "label": "duel: build",
+            "command": "dotnet",
+            "type": "process",
+            "args": ["build", "${workspaceFolder}/Duel/Duel.csproj", "-c", "Release"],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "gotobot: build",
+            "command": "dotnet",
+            "type": "process",
+            "args": ["build", "${workspaceFolder}/GoToBot/GoToBot.csproj", "-c", "Debug"],
+            "problemMatcher": "$msCompile",
+            "detail": "Banc chaindash (hors Bot.sln). Voir ChainDash/README.md."
+        },
+        {
+            "label": "chaindash: build banc",
+            "command": "dotnet",
+            "type": "process",
+            "args": ["build", "${workspaceFolder}/ChainDashBench/ChainDashBench.csproj", "-c", "Release",
+                     "--artifacts-path", "${workspaceFolder}/../chaindash-builds"],
+            "problemMatcher": "$msCompile",
+            "detail": "Banc hors jeu (RocketGPU CPU), construit hors du dépôt. Skill /chaindash."
+        }
     ]
 }

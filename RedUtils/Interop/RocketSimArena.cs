@@ -4,8 +4,8 @@ using RedUtils.Math;
 namespace RedUtils.Interop
 {
 	/// <summary>
-	/// Enveloppe gérée autour d'une arène RocketSim : une voiture, une balle, et de quoi rejouer
-	/// un scénario court autant de fois qu'on veut.
+	/// Enveloppe gérée autour d'une arène RocketGPU (API compatible RocketSim, build CPU) : une
+	/// voiture, une balle, et de quoi rejouer un scénario court autant de fois qu'on veut.
 	///
 	/// <para><b>Réutilisée, jamais clonée.</b> La façade expose <c>ArenaClone</c>, mais cloner
 	/// reconstruit tout le monde Bullet à chaque candidat — coûteux et inutile ici : poser
@@ -25,8 +25,8 @@ namespace RedUtils.Interop
 		public bool Valid => _arena != IntPtr.Zero && _carId != 0;
 
 		/// <summary>
-		/// Crée l'arène. Initialise RocketSim au passage si ce n'est pas déjà fait — sans les
-		/// meshes de collision, voir <see cref="RocketSimNative.InitPlanesOnly"/> et AUDIT §7.6.
+		/// Crée l'arène. Initialise RocketGPU au passage si ce n'est pas déjà fait, avec les meshes
+		/// trouvés par <see cref="ResolveMeshDir"/>.
 		/// </summary>
 		/// <param name="team">Équipe de la voiture simulée. Sans effet sur la physique, mais
 		/// garde les repères cohérents avec le jeu.</param>
@@ -34,11 +34,21 @@ namespace RedUtils.Interop
 		{
 			// La bibliothèque native est OPTIONNELLE : sans elle, le premier P/Invoke lève une
 			// DllNotFoundException. Non rattrapée, elle remonterait jusqu'au tick du bot et le
-			// tuerait — alors que l'absence de RocketSimC doit seulement rendre Valid faux.
+			// tuerait — alors que l'absence de RocketGPUC doit seulement rendre Valid faux.
 			try
 			{
-				if (RocketSimNative.IsInitialized() == 0 && RocketSimNative.InitPlanesOnly() != 0)
-					return;
+				if (RocketSimNative.IsInitialized() == 0)
+				{
+					string meshes = ResolveMeshDir();
+					if (meshes == null)
+					{
+						Console.WriteLine("[RocketGPU] meshes de collision introuvables (soccar/*.cmf) : " +
+							"définir ROCKETGPU_COLLISION_MESH_DIR, ou lancer native/build-native.ps1 puis rebuilder.");
+						return;
+					}
+					if (RocketSimNative.Init(meshes) != 0)
+						return;
+				}
 
 				_arena = RocketSimNative.ArenaCreate(120f);
 				if (_arena == IntPtr.Zero)
@@ -50,10 +60,38 @@ namespace RedUtils.Interop
 			{
 				// DLL absente, périmée (point d'entrée manquant) ou compilée pour la mauvaise
 				// architecture. Dans les trois cas : pas de simulation, et le bot continue.
-				Console.WriteLine($"[RocketSim] bibliothèque native indisponible : {e.Message}");
+				Console.WriteLine($"[RocketGPU] bibliothèque native indisponible : {e.Message}");
 				_arena = IntPtr.Zero;
 				_carId = 0;
 			}
+		}
+
+		/// <summary>
+		/// Dossier des meshes de collision (celui qui contient <c>soccar/</c>), ou null.
+		///
+		/// <para>Ordre : la variable <c>ROCKETGPU_COLLISION_MESH_DIR</c> (posée par le banc de duel),
+		/// puis <c>collision_meshes/</c> à côté de l'exécutable (recopié par <c>Bot.csproj</c>), puis
+		/// <c>native/collision_meshes</c> en remontant depuis l'exécutable (exécution depuis le dépôt
+		/// sans recopie).</para>
+		/// </summary>
+		public static string ResolveMeshDir()
+		{
+			static bool Ok(string dir) => !string.IsNullOrWhiteSpace(dir)
+				&& System.IO.Directory.Exists(System.IO.Path.Combine(dir, "soccar"));
+
+			string env = Environment.GetEnvironmentVariable("ROCKETGPU_COLLISION_MESH_DIR");
+			if (Ok(env)) return env;
+
+			string local = System.IO.Path.Combine(AppContext.BaseDirectory, "collision_meshes");
+			if (Ok(local)) return local;
+
+			var dir = new System.IO.DirectoryInfo(AppContext.BaseDirectory);
+			for (int i = 0; i < 8 && dir != null; i++, dir = dir.Parent)
+			{
+				string candidate = System.IO.Path.Combine(dir.FullName, "native", "collision_meshes");
+				if (Ok(candidate)) return candidate;
+			}
+			return null;
 		}
 
 		/// <summary>Pose l'état de la voiture et de la balle : le point de départ d'un candidat.</summary>

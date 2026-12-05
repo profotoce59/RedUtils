@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    GoToBot : bot à fonction unique — on lui donne une position, il roule jusqu'à elle.
+    Sert de banc de référence pour les chaindashes (ChainDash/README.md) : il rejoue par state
+    setting les départs extraits des replays de Titan et chronomètre l'arrivée sur la même cible.
+
+    Hors de Bot.sln volontairement : une erreur ici ne casse pas le build du bot principal.
+      dotnet build GoToBot/GoToBot.csproj
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="RLBot.Framework" Version="2.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RedUtils\RedUtils.csproj" />
+  </ItemGroup>
+
+</Project>

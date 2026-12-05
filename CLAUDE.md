@@ -20,14 +20,35 @@ HardcodeBot/
     │   ├── Objects/        # Car, Ball, Field, Game, Goal, Boost…
     │   ├── Math/           # Vec3, Mat3x3
     │   ├── Tools.cs
-    │   ├── Utils.cs
-    │   └── ExtendedRenderer.cs  # Debug 3D lines/text
+    │   └── Utils.cs
     ├── Loadouts/
     │   ├── loadout_generator.py     # Apparence aléatoire parmi les .cfg
     │   └── default_appearance.cfg  # Octane, couleurs blue/orange
+    ├── native/
+    │   ├── RocketGPUC/      # Façade C de RocketGPU (CPU) pour ShotSearch — API rsc_* (ex-RocketSimC)
+    │   ├── RocketGPUBatch/  # Façade BatchSim (CUDA/CPU) + stub RLBot_Core_Interface, pour Duel
+    │   ├── collision_meshes/ # soccar/*.cmf (ignoré par git, recopié par build-native.ps1)
+    │   └── build-native.ps1 # Construit tout le natif (clone RocketGPU dans ../refs)
+    ├── Duel/                # Banc ancienne vs nouvelle version sans le jeu (skill /duel)
+    ├── ChainDash/           # Chaindashes de Titan : scenarios.json, params.json, JOURNAL.md (skill /chaindash)
+    ├── ChainDashBench/      # Banc chaindash hors jeu (RocketGPU CPU) : eval / search / trace
+    ├── GoToBot/             # Bot « va à la position » (Drive ou --chaindash) + banc state setting en jeu
+    ├── replays_titan/       # Replays sources (Titan)
     ├── python_run_file.py   # Bridge Python → C# (ExecutableWithSocketAgent)
     └── Bot.cfg              # Config bot (nom, exe, python entry)
 ```
+
+**Simulation physique** : RocketGPU, simulation exacte au bit près **du vrai jeu** (100 % des ticks
+identiques sur 144 enregistrements de matchs réels, contre 4,3 % pour RocketSim v3 ; son API reste
+compatible RocketSim). `Ball.Prediction` vient
+toujours de RLBot ; RocketGPU sert à la recherche de frappe (`Fixes.ShotSearch`, via
+`RedUtils/Interop/RocketSim*.cs`, noms conservés) et au banc de duel.
+
+**Valider un comportement** : skill `/todo-duel` (TODO → modification → duel contre le champion →
+promotion ou annulation) ; skill `/duel` pour un duel ponctuel. Le **champion** (meilleure version
+validée) vit dans `../duel-builds/champion/` (`Duel/champion.ps1`), hors git. Duels par vagues de 10
+arènes (5 bleu / 5 orange), arrêt séquentiel sur IC. Builds en Release dans `../duel-builds/`,
+jamais dans `Bot/bin`.
 
 **Communication** : Python → C# via socket sur le port **36969**.
 

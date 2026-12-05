@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Globalization;
 using RedUtils;
 using RedUtils.Interop;
@@ -10,11 +9,6 @@ namespace Bot
 {
     public class MyBot : RUBot
     {
-#if DEBUG
-        private const bool DebugMode = true;
-#else
-        private const bool DebugMode = false;
-#endif
         /// <summary>
         /// Moteur d'évaluation des tirs. Piloté par <see cref="Fixes.RocketSimShotCheck"/> —
         /// l'ancienne constante <c>AccuratePhysics</c> imposait de recompiler pour changer.
@@ -866,9 +860,6 @@ namespace Bot
                 _rotationPendingTime = Game.Time;
             else if (role != Role.Support)
                 _rotationPendingTime = -1f;
-
-            if (DebugMode)
-                DrawDebug(gameState, role);
 
             FieldZone fieldZone = Rotation.ComputeFieldZone(OurGoal);
 
@@ -1960,8 +1951,8 @@ namespace Bot
                 _shotSearch = new ShotSearchRunner(Me.Team);
                 if (!_shotSearch.Available)
                     Console.WriteLine($"[{Game.Time:F2}s][{Me.Name}] [RSSEARCH] INDISPONIBLE — " +
-                        "RocketSimC.dll absente à côté de Bot.exe, ou arène non créée. " +
-                        "Voir native/RocketSimC/README.md.");
+                        "RocketGPUC.dll ou collision_meshes/ absents à côté de Bot.exe, ou arène non créée. " +
+                        "Voir native/RocketGPUC/README.md.");
             }
 
             if (!_shotSearch.Available)
@@ -2219,33 +2210,6 @@ namespace Bot
             }
 
             return _stableState;
-        }
-
-        private void DrawDebug(GameStateMode gameState, Role? role)
-        {
-            int x = 10, y = 10;
-            Color stateColor = gameState switch
-            {
-                GameStateMode.NotPossessed => Color.LimeGreen,
-                GameStateMode.Contested    => Color.Yellow,
-                GameStateMode.Possessed    => Color.Red,
-                _                          => Color.White,
-            };
-            Renderer.Text2D($"STATE  : {gameState}", new Vec3(x, y), 3, stateColor);
-            y += 30;
-
-            if (role.HasValue)
-            {
-                Color roleColor = role.Value == Role.Attacker ? Color.Cyan : Color.Orange;
-                Renderer.Text2D($"ROLE   : {role.Value}", new Vec3(x, y), 3, roleColor);
-                y += 30;
-            }
-
-            Renderer.Text2D($"INTENT : {_intent ?? "none"}", new Vec3(x, y), 3, Color.White);
-            y += 30;
-
-            Color boostColor = Me.Boost < 30 ? Color.Red : Me.Boost < 70 ? Color.Yellow : Color.LimeGreen;
-            Renderer.Text2D($"BOOST  : {Me.Boost}", new Vec3(x, y), 3, boostColor);
         }
     }
 }

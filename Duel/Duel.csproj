@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Banc de duel : ancienne contre nouvelle version du bot, sans le jeu, sur RocketGPU.
+    Ne référence PAS Bot/RedUtils : les deux versions sont chargées dynamiquement depuis leur
+    dossier de build (un AssemblyLoadContext par version et par match). Voir README.md.
+
+    Hors de Bot.sln volontairement : construire le bot ne construit pas le banc, et inversement.
+      dotnet build Duel/Duel.csproj -c Release
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <!-- Beaucoup de petits objets par tick (paquets, prédictions) sur plusieurs threads. -->
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- MÊME version que Bot.csproj : les bots chargés partagent l'assembly RLBotDotNet du banc. -->
+    <PackageReference Include="RLBot.Framework" Version="2.0.0" />
+  </ItemGroup>
+
+  <!-- Natifs construits par native/build-native.ps1. Absents : le banc le dit au démarrage. -->
+  <PropertyGroup>
+    <NativeDir>$(MSBuildThisFileDirectory)..\native\</NativeDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <DuelCudaLib Include="$(NativeDir)RocketGPUBatch\build-cuda\Release\RocketGPUBatch.dll" />
+    <DuelCpuLib Include="$(NativeDir)RocketGPUBatch\build-cpu\Release\RocketGPUBatch.dll" />
+    <!-- Runtime CUDA (recopié par build-native.ps1) : à côté de l'exe, où le chargeur le cherche. -->
+    <DuelRootLib Include="$(NativeDir)RocketGPUBatch\build-cuda\Release\cudart64_*.dll" />
+    <DuelRootLib Include="$(NativeDir)RocketGPUBatch\build-cuda\Release\RLBotCoreStub.dll" />
+    <DuelRootLib Include="$(NativeDir)RocketGPUBatch\build-cpu\Release\RLBotCoreStub.dll"
+                 Condition="!Exists('$(NativeDir)RocketGPUBatch\build-cuda\Release\RLBotCoreStub.dll')" />
+    <!-- Prédiction de balle : RocketGPU CPU, la même façade que le bot. -->
+    <DuelRootLib Include="$(NativeDir)RocketGPUC\build\Release\RocketGPUC.dll" />
+    <DuelMesh Include="$(NativeDir)collision_meshes\soccar\*.cmf" />
+  </ItemGroup>
+
+  <Target Name="CopyDuelNatives" AfterTargets="Build">
+    <Copy SourceFiles="@(DuelCudaLib)" DestinationFolder="$(OutDir)cuda" SkipUnchangedFiles="true" Condition="Exists('%(FullPath)')" />
+    <Copy SourceFiles="@(DuelCpuLib)" DestinationFolder="$(OutDir)cpu" SkipUnchangedFiles="true" Condition="Exists('%(FullPath)')" />
+    <Copy SourceFiles="@(DuelRootLib)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" Condition="Exists('%(FullPath)')" />
+    <Copy SourceFiles="@(DuelMesh)" DestinationFolder="$(OutDir)collision_meshes\soccar" SkipUnchangedFiles="true" />
+    <Warning Text="RocketGPUBatch (CUDA) absent : lancer native/build-native.ps1, ou utiliser --backend cpu."
+             Condition="!Exists('$(NativeDir)RocketGPUBatch\build-cuda\Release\RocketGPUBatch.dll')" />
+    <Warning Text="RocketGPUC.dll absent (prédiction de balle du banc) : lancer native/build-native.ps1."
+             Condition="!Exists('$(NativeDir)RocketGPUC\build\Release\RocketGPUC.dll')" />
+  </Target>
+
+</Project>

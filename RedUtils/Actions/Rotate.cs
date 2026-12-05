@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using RedUtils.Math;
 
 namespace RedUtils
@@ -326,10 +325,6 @@ namespace RedUtils
 		{
 			if (!Fixes.DebugRotation)
 				return;
-
-			bot.Renderer.Line3D(FinalTarget, FinalTarget + new Vec3(0f, 0f, 200f), Color.Orange);
-			if (Pad != null && !_padDone)
-				bot.Renderer.Line3D(Pad.Location, Pad.Location + new Vec3(0f, 0f, 200f), Color.Yellow);
 
 			if (Game.Time - _lastDebug < 0.1f || bot.Me.Name != "MyBot")
 				return;

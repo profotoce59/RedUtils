@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Banc chaindash hors jeu : rejoue les scénarios de ChainDash/scenarios.json dans RocketGPU (CPU),
+    une arène par scénario, en parallèle, avec le MÊME contrôleur que le bot en jeu
+    (RedUtils/Actions/ChainDash.cs). Mesure d'arrivée identique à GoToBot (Scenario.cs, lié).
+    Modes eval / search / trace : voir Program.cs et le skill /chaindash.
+
+    Hors de Bot.sln volontairement.
+      dotnet build ChainDashBench/ChainDashBench.csproj -c Release
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="RLBot.Framework" Version="2.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RedUtils\RedUtils.csproj" />
+    <Compile Include="..\GoToBot\Scenario.cs" Link="Scenario.cs" />
+  </ItemGroup>
+
+  <!-- RocketGPUC (build CPU) et meshes : construits par native/build-native.ps1. -->
+  <ItemGroup>
+    <RocketGPUCLib Include="$(MSBuildThisFileDirectory)..\native\RocketGPUC\build\**\RocketGPUC.dll" />
+    <RocketGPUMesh Include="$(MSBuildThisFileDirectory)..\native\collision_meshes\soccar\*.cmf" />
+  </ItemGroup>
+
+  <Target Name="CopyRocketGPUC" AfterTargets="Build">
+    <Copy SourceFiles="@(RocketGPUCLib)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(RocketGPUMesh)" DestinationFolder="$(OutDir)collision_meshes\soccar" SkipUnchangedFiles="true" />
+    <Warning Text="RocketGPUC.dll absent : lancer native/build-native.ps1 -SkipCuda (tâche VS Code « rocketgpu: build natif (sans CUDA) »)."
+             Condition="'@(RocketGPUCLib)' == ''" />
+  </Target>
+
+</Project>

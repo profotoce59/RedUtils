@@ -1,5 +1,4 @@
 using System;
-using System.Drawing;
 using RedUtils.Math;
 
 namespace RedUtils
@@ -157,11 +156,6 @@ namespace RedUtils
 		private void DrawDebug(RUBot bot, float distance)
 		{
 			Vec3 toFace = bot.Me.Location.FlatDirection(FacePoint);
-			Vec3 stage = StagingPoint();
-			bot.Renderer.Line3D(Target, Target + new Vec3(0f, 0f, 200f), Color.Lime);                       // le poste
-			bot.Renderer.Line3D(stage, stage + new Vec3(0f, 0f, 200f), Color.Magenta);                      // le staging
-			bot.Renderer.Line3D(bot.Me.Location, bot.Me.Location + toFace * 300f, Color.Cyan);               // cap voulu
-			bot.Renderer.Line3D(bot.Me.Location, bot.Me.Location + bot.Me.Forward.FlatNorm() * 300f, Color.Red); // cap réel
 
 			if (Game.Time - _lastDebug < 0.1f)
 				return;

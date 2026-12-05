@@ -126,8 +126,8 @@ namespace RedUtils
 		/// <b>true</b> : à l'approche du contact, une recherche part sur un thread de fond et
 		/// simule une quarantaine de plans (tick de déclenchement de la frappe × braquage de
 		/// dernier moment × sens du tonneau) pour retenir celui dont la balle sort le mieux.</para>
-		/// <para><b>Prérequis, sans lesquels le flag ne fait rien</b> : <c>RocketSimC.dll</c>
-		/// construite (voir <c>native/RocketSimC/README.md</c>) et posée à côté de
+		/// <para><b>Prérequis, sans lesquels le flag ne fait rien</b> : <c>RocketGPUC.dll</c>
+		/// construite (voir <c>native/RocketGPUC/README.md</c>), avec les meshes de collision, et posée à côté de
 		/// <c>Bot.exe</c>. Sans elle, <c>ShotSearchRunner.Available</c> est faux et le bot garde
 		/// son comportement d'origine.</para>
 		/// <para><b>Ce que le flag change concrètement.</b> Quand la recherche rend un plan qui
@@ -154,7 +154,7 @@ namespace RedUtils
 		/// <c>MyBot.TraceShotSearch</c>) : elle tourne sur son thread de fond, elle est loggée, et
 		/// aucun input du bot ne la lit. Elle part <b>au décollage</b> — seul instant où l'état
 		/// d'une voiture en l'air est exactement connu — et uniquement pour MyBot.</para>
-		/// <para><b>Prérequis</b> : <c>RocketSimC.dll</c> construite et posée à côté de
+		/// <para><b>Prérequis</b> : <c>RocketGPUC.dll</c> et les meshes construits et posés à côté de
 		/// <c>Bot.exe</c>. Sans elle, une ligne <c>[RSSEARCH] INDISPONIBLE</c> est imprimée une fois
 		/// et le bot continue normalement.</para>
 		/// <para>Trois lignes possibles : <c>REQ</c> (recherche lancée), <c>RES</c> (plan retenu,

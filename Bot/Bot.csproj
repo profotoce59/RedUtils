@@ -14,25 +14,27 @@
   </ItemGroup>
 
   <!--
-    RocketSimC : bibliothèque native OPTIONNELLE, utilisée par la recherche de frappe
-    (Fixes.ShotSearch). Si elle n'a pas été construite, ces items sont vides, la cible est
-    ignorée, et le bot tourne exactement comme avant — ShotSearchRunner.Available vaut faux.
+    RocketGPUC : bibliothèque native OPTIONNELLE (RocketGPU, build CPU), utilisée par la recherche
+    de frappe (Fixes.ShotSearch). Si elle n'a pas été construite, ces items sont vides, la cible
+    est ignorée, et le bot tourne sans simulation — ShotSearchRunner.Available vaut faux.
 
     Le fichier doit se trouver à côté de Bot.exe : c'est là que le chargeur du système va le
-    chercher au premier P/Invoke. Le construire ne suffit donc pas, il faut le recopier — d'où
-    cette cible plutôt qu'une étape manuelle qu'on oublie.
+    chercher au premier P/Invoke. Les meshes de collision (soccar/*.cmf) suivent dans
+    collision_meshes/, où RocketSimArena.ResolveMeshDir les trouve.
 
-    Tâche VS Code « rocketsim: build », ou voir native/RocketSimC/README.md.
+    Construction : native/build-native.ps1 (une fois). Remplace l'ancienne RocketSimC.
   -->
   <ItemGroup>
-    <RocketSimCLib Include="$(MSBuildThisFileDirectory)..\native\RocketSimC\build\**\RocketSimC.dll" />
-    <RocketSimCLib Include="$(MSBuildThisFileDirectory)..\native\RocketSimC\build\**\libRocketSimC.dylib" />
-    <RocketSimCLib Include="$(MSBuildThisFileDirectory)..\native\RocketSimC\build\**\libRocketSimC.so" />
+    <RocketGPUCLib Include="$(MSBuildThisFileDirectory)..\native\RocketGPUC\build\**\RocketGPUC.dll" />
+    <RocketGPUCLib Include="$(MSBuildThisFileDirectory)..\native\RocketGPUC\build\**\libRocketGPUC.dylib" />
+    <RocketGPUCLib Include="$(MSBuildThisFileDirectory)..\native\RocketGPUC\build\**\libRocketGPUC.so" />
+    <RocketGPUMesh Include="$(MSBuildThisFileDirectory)..\native\collision_meshes\soccar\*.cmf" />
   </ItemGroup>
 
-  <Target Name="CopyRocketSimC" AfterTargets="Build" Condition="'@(RocketSimCLib)' != ''">
-    <Copy SourceFiles="@(RocketSimCLib)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
-    <Message Importance="high" Text="RocketSimC : %(RocketSimCLib.Filename)%(RocketSimCLib.Extension) copié dans $(OutDir)" />
+  <Target Name="CopyRocketGPUC" AfterTargets="Build" Condition="'@(RocketGPUCLib)' != ''">
+    <Copy SourceFiles="@(RocketGPUCLib)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(RocketGPUMesh)" DestinationFolder="$(OutDir)collision_meshes\soccar" SkipUnchangedFiles="true" />
+    <Message Importance="high" Text="RocketGPUC : %(RocketGPUCLib.Filename)%(RocketGPUCLib.Extension) copié dans $(OutDir)" />
   </Target>
 
 </Project>

@@ -1,0 +1,2982 @@
+{
+ "description": "Departs lances generes (ChainDash/generate_moving.py, voir son en-tete). count=48 seed=2026",
+ "measure": "arrivee = franchissement du plan perpendiculaire a depart->cible passant par la cible",
+ "scenarios": [
+  {
+   "id": "lance-00-atterr",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     606.18,
+     452.47,
+     44.17
+    ],
+    "velocity": [
+     459.46,
+     9.54,
+     -207.78
+    ],
+    "rotation": [
+     0.07487,
+     0.01581,
+     0.10515
+    ],
+    "angular_velocity": [
+     0.2596,
+     -0.7802,
+     0.3426
+    ],
+    "boost": 22.3
+   },
+   "target": [
+    1653.06,
+    1049.74,
+    17.01
+   ],
+   "reference": {
+    "time": 1.0157,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.274,
+    "boost": 1.016
+   },
+   "summary": {
+    "distance": 1205,
+    "v0": 460,
+    "v_end": 0,
+    "angle_to_target_deg": 28.8,
+    "heading_vs_yaw_deg": 0.3
+   },
+   "path": [
+    [
+     0.0,
+     606.2,
+     452.5,
+     44.2,
+     460
+    ]
+   ],
+   "kind": "atterr"
+  },
+  {
+   "id": "lance-01-rebond",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -1738.65,
+     -1987.9,
+     21.68
+    ],
+    "velocity": [
+     -370.62,
+     880.55,
+     51.28
+    ],
+    "rotation": [
+     0.05232,
+     1.99027,
+     0.00142
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 67.9
+   },
+   "target": [
+    -3533.41,
+    -439.53,
+    17.01
+   ],
+   "reference": {
+    "time": 1.3639,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.852,
+    "boost": 1.364
+   },
+   "summary": {
+    "distance": 2370,
+    "v0": 955,
+    "v_end": 0,
+    "angle_to_target_deg": 25.2,
+    "heading_vs_yaw_deg": -1.2
+   },
+   "path": [
+    [
+     0.0,
+     -1738.7,
+     -1987.9,
+     21.7,
+     955
+    ]
+   ],
+   "kind": "rebond"
+  },
+  {
+   "id": "lance-02-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     1223.85,
+     619.39,
+     17.01
+    ],
+    "velocity": [
+     802.56,
+     -1193.4,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     -1.00283,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 87.6
+   },
+   "target": [
+    1748.84,
+    -1222.14,
+    17.01
+   ],
+   "reference": {
+    "time": 0.9954,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.331,
+    "boost": 0.995
+   },
+   "summary": {
+    "distance": 1915,
+    "v0": 1438,
+    "v_end": 0,
+    "angle_to_target_deg": -16.6,
+    "heading_vs_yaw_deg": 1.4
+   },
+   "path": [
+    [
+     0.0,
+     1223.9,
+     619.4,
+     17.0,
+     1438
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-03-atterr",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -2301.31,
+     50.87,
+     46.01
+    ],
+    "velocity": [
+     1352.53,
+     -1669.73,
+     -303.59
+    ],
+    "rotation": [
+     0.11638,
+     -0.85739,
+     -0.1011
+    ],
+    "angular_velocity": [
+     -0.2401,
+     1.2787,
+     -0.0624
+    ],
+    "boost": 49.8
+   },
+   "target": [
+    -1125.76,
+    -1774.84,
+    17.01
+   ],
+   "reference": {
+    "time": 0.9491,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.011,
+    "boost": 0.949
+   },
+   "summary": {
+    "distance": 2171,
+    "v0": 2149,
+    "v_end": 0,
+    "angle_to_target_deg": -8.1,
+    "heading_vs_yaw_deg": -1.9
+   },
+   "path": [
+    [
+     0.0,
+     -2301.3,
+     50.9,
+     46.0,
+     2149
+    ]
+   ],
+   "kind": "atterr"
+  },
+  {
+   "id": "lance-04-atterr",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     2320.95,
+     -3179.39,
+     41.45
+    ],
+    "velocity": [
+     -658.35,
+     -29.02,
+     -307.15
+    ],
+    "rotation": [
+     -0.0757,
+     -2.98215,
+     0.16165
+    ],
+    "angular_velocity": [
+     0.38,
+     -0.1296,
+     -0.0918
+    ],
+    "boost": 70.5
+   },
+   "target": [
+    1292.99,
+    -2794.14,
+    17.01
+   ],
+   "reference": {
+    "time": 0.8559,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.081,
+    "boost": 0.856
+   },
+   "summary": {
+    "distance": 1098,
+    "v0": 659,
+    "v_end": 0,
+    "angle_to_target_deg": -29.7,
+    "heading_vs_yaw_deg": -6.6
+   },
+   "path": [
+    [
+     0.0,
+     2320.9,
+     -3179.4,
+     41.5,
+     659
+    ]
+   ],
+   "kind": "atterr"
+  },
+  {
+   "id": "lance-05-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     1798.81,
+     15.2,
+     17.01
+    ],
+    "velocity": [
+     -1362.18,
+     83.4,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     3.06133,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 30.8
+   },
+   "target": [
+    -540.68,
+    7.65,
+    17.01
+   ],
+   "reference": {
+    "time": 1.2075,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.663,
+    "boost": 1.208
+   },
+   "summary": {
+    "distance": 2340,
+    "v0": 1365,
+    "v_end": 0,
+    "angle_to_target_deg": 4.8,
+    "heading_vs_yaw_deg": 1.1
+   },
+   "path": [
+    [
+     0.0,
+     1798.8,
+     15.2,
+     17.0,
+     1365
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-06-atterr",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     583.64,
+     -334.18,
+     42.13
+    ],
+    "velocity": [
+     1610.76,
+     -894.0,
+     -131.4
+    ],
+    "rotation": [
+     -0.06699,
+     -0.42055,
+     -0.00604
+    ],
+    "angular_velocity": [
+     0.0338,
+     0.9785,
+     0.9239
+    ],
+    "boost": 65.6
+   },
+   "target": [
+    1368.82,
+    -1055.51,
+    17.01
+   ],
+   "reference": {
+    "time": 0.5095,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 0.579,
+    "boost": 0.51
+   },
+   "summary": {
+    "distance": 1066,
+    "v0": 1842,
+    "v_end": 0,
+    "angle_to_target_deg": -18.5,
+    "heading_vs_yaw_deg": -4.9
+   },
+   "path": [
+    [
+     0.0,
+     583.6,
+     -334.2,
+     42.1,
+     1842
+    ]
+   ],
+   "kind": "atterr"
+  },
+  {
+   "id": "lance-07-atterr",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     1136.0,
+     2280.67,
+     40.85
+    ],
+    "velocity": [
+     -1892.23,
+     899.73,
+     -113.89
+    ],
+    "rotation": [
+     0.13049,
+     2.55893,
+     0.14344
+    ],
+    "angular_velocity": [
+     -0.0626,
+     -1.3071,
+     -0.7006
+    ],
+    "boost": 9.8
+   },
+   "target": [
+    -758.17,
+    4388.17,
+    17.01
+   ],
+   "reference": {
+    "time": 1.2412,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.352,
+    "boost": 1.241
+   },
+   "summary": {
+    "distance": 2834,
+    "v0": 2095,
+    "v_end": 0,
+    "angle_to_target_deg": -14.7,
+    "heading_vs_yaw_deg": 8.0
+   },
+   "path": [
+    [
+     0.0,
+     1136.0,
+     2280.7,
+     40.9,
+     2095
+    ]
+   ],
+   "kind": "atterr"
+  },
+  {
+   "id": "lance-08-rebond",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     498.39,
+     2156.22,
+     19.71
+    ],
+    "velocity": [
+     -759.9,
+     156.88,
+     30.12
+    ],
+    "rotation": [
+     -0.03824,
+     2.86744,
+     -0.02901
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 31.3
+   },
+   "target": [
+    -806.39,
+    2267.51,
+    17.01
+   ],
+   "reference": {
+    "time": 0.9333,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.184,
+    "boost": 0.933
+   },
+   "summary": {
+    "distance": 1310,
+    "v0": 776,
+    "v_end": 0,
+    "angle_to_target_deg": 10.8,
+    "heading_vs_yaw_deg": 4.0
+   },
+   "path": [
+    [
+     0.0,
+     498.4,
+     2156.2,
+     19.7,
+     776
+    ]
+   ],
+   "kind": "rebond"
+  },
+  {
+   "id": "lance-09-rebond",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     2610.34,
+     2267.5,
+     18.88
+    ],
+    "velocity": [
+     -1187.43,
+     124.73,
+     -46.99
+    ],
+    "rotation": [
+     0.03225,
+     2.87944,
+     0.0021
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 66.9
+   },
+   "target": [
+    1479.43,
+    2562.98,
+    17.01
+   ],
+   "reference": {
+    "time": 0.7317,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 0.886,
+    "boost": 0.732
+   },
+   "summary": {
+    "distance": 1169,
+    "v0": 1194,
+    "v_end": 0,
+    "angle_to_target_deg": 0.4,
+    "heading_vs_yaw_deg": 9.0
+   },
+   "path": [
+    [
+     0.0,
+     2610.3,
+     2267.5,
+     18.9,
+     1194
+    ]
+   ],
+   "kind": "rebond"
+  },
+  {
+   "id": "lance-10-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -879.58,
+     2156.27,
+     17.01
+    ],
+    "velocity": [
+     -1494.0,
+     114.05,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     -3.0528,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 34.7
+   },
+   "target": [
+    -1770.49,
+    1506.39,
+    17.01
+   ],
+   "reference": {
+    "time": 0.612,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 0.736,
+    "boost": 0.612
+   },
+   "summary": {
+    "distance": 1103,
+    "v0": 1498,
+    "v_end": 0,
+    "angle_to_target_deg": 31.0,
+    "heading_vs_yaw_deg": -9.5
+   },
+   "path": [
+    [
+     0.0,
+     -879.6,
+     2156.3,
+     17.0,
+     1498
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-11-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     429.71,
+     2439.51,
+     17.01
+    ],
+    "velocity": [
+     821.59,
+     -1909.38,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     -1.08222,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 94.9
+   },
+   "target": [
+    731.98,
+    1234.08,
+    17.01
+   ],
+   "reference": {
+    "time": 0.5511,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 0.598,
+    "boost": 0.551
+   },
+   "summary": {
+    "distance": 1243,
+    "v0": 2079,
+    "v_end": 0,
+    "angle_to_target_deg": -13.9,
+    "heading_vs_yaw_deg": -4.7
+   },
+   "path": [
+    [
+     0.0,
+     429.7,
+     2439.5,
+     17.0,
+     2079
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-12-rebond",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -605.06,
+     -2436.05,
+     17.7
+    ],
+    "velocity": [
+     583.51,
+     -308.0,
+     -13.81
+    ],
+    "rotation": [
+     0.0355,
+     -0.41716,
+     -0.00505
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 7.0
+   },
+   "target": [
+    1660.14,
+    -3087.45,
+    17.01
+   ],
+   "reference": {
+    "time": 1.8886,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 2.005,
+    "boost": 1.889
+   },
+   "summary": {
+    "distance": 2357,
+    "v0": 660,
+    "v_end": 0,
+    "angle_to_target_deg": 7.9,
+    "heading_vs_yaw_deg": -3.9
+   },
+   "path": [
+    [
+     0.0,
+     -605.1,
+     -2436.0,
+     17.7,
+     660
+    ]
+   ],
+   "kind": "rebond"
+  },
+  {
+   "id": "lance-13-rebond",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     1712.45,
+     134.82,
+     18.22
+    ],
+    "velocity": [
+     -374.89,
+     -1221.1,
+     61.09
+    ],
+    "rotation": [
+     -0.01152,
+     -1.95703,
+     -0.00782
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 53.0
+   },
+   "target": [
+    1889.66,
+    -1110.92,
+    17.01
+   ],
+   "reference": {
+    "time": 0.7521,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 0.919,
+    "boost": 0.752
+   },
+   "summary": {
+    "distance": 1258,
+    "v0": 1277,
+    "v_end": 0,
+    "angle_to_target_deg": 30.2,
+    "heading_vs_yaw_deg": 5.1
+   },
+   "path": [
+    [
+     0.0,
+     1712.5,
+     134.8,
+     18.2,
+     1277
+    ]
+   ],
+   "kind": "rebond"
+  },
+  {
+   "id": "lance-14-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     1681.49,
+     -674.1,
+     17.01
+    ],
+    "velocity": [
+     -1472.24,
+     -644.28,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     -2.64736,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 49.8
+   },
+   "target": [
+    212.6,
+    -1090.93,
+    17.01
+   ],
+   "reference": {
+    "time": 0.7691,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 0.95,
+    "boost": 0.769
+   },
+   "summary": {
+    "distance": 1527,
+    "v0": 1607,
+    "v_end": 0,
+    "angle_to_target_deg": -12.5,
+    "heading_vs_yaw_deg": -4.7
+   },
+   "path": [
+    [
+     0.0,
+     1681.5,
+     -674.1,
+     17.0,
+     1607
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-15-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     433.99,
+     307.03,
+     17.01
+    ],
+    "velocity": [
+     663.95,
+     2094.61,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     1.07065,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 56.2
+   },
+   "target": [
+    1287.06,
+    1305.83,
+    17.01
+   ],
+   "reference": {
+    "time": 0.5734,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 0.598,
+    "boost": 0.573
+   },
+   "summary": {
+    "distance": 1314,
+    "v0": 2197,
+    "v_end": 0,
+    "angle_to_target_deg": -11.8,
+    "heading_vs_yaw_deg": 11.1
+   },
+   "path": [
+    [
+     0.0,
+     434.0,
+     307.0,
+     17.0,
+     2197
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-16-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     334.4,
+     -3188.35,
+     17.01
+    ],
+    "velocity": [
+     704.19,
+     280.53,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.3506,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 26.8
+   },
+   "target": [
+    1921.97,
+    -3264.81,
+    17.01
+   ],
+   "reference": {
+    "time": 1.1023,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.401,
+    "boost": 1.102
+   },
+   "summary": {
+    "distance": 1589,
+    "v0": 758,
+    "v_end": 0,
+    "angle_to_target_deg": -22.8,
+    "heading_vs_yaw_deg": 1.6
+   },
+   "path": [
+    [
+     0.0,
+     334.4,
+     -3188.4,
+     17.0,
+     758
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-17-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     780.52,
+     53.01,
+     17.01
+    ],
+    "velocity": [
+     -558.32,
+     -1259.21,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     -2.06544,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 18.5
+   },
+   "target": [
+    456.68,
+    -2370.16,
+    17.01
+   ],
+   "reference": {
+    "time": 1.3427,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.736,
+    "boost": 1.343
+   },
+   "summary": {
+    "distance": 2445,
+    "v0": 1377,
+    "v_end": 0,
+    "angle_to_target_deg": 20.7,
+    "heading_vs_yaw_deg": 4.4
+   },
+   "path": [
+    [
+     0.0,
+     780.5,
+     53.0,
+     17.0,
+     1377
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-18-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     2388.32,
+     2214.23,
+     17.01
+    ],
+    "velocity": [
+     325.92,
+     -1789.25,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     -1.31296,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 41.2
+   },
+   "target": [
+    2302.77,
+    1091.73,
+    17.01
+   ],
+   "reference": {
+    "time": 0.5402,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 0.619,
+    "boost": 0.54
+   },
+   "summary": {
+    "distance": 1126,
+    "v0": 1819,
+    "v_end": 0,
+    "angle_to_target_deg": -19.1,
+    "heading_vs_yaw_deg": -4.4
+   },
+   "path": [
+    [
+     0.0,
+     2388.3,
+     2214.2,
+     17.0,
+     1819
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-19-atterr",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     2616.67,
+     -1197.55,
+     46.25
+    ],
+    "velocity": [
+     -1750.36,
+     -752.86,
+     -238.11
+    ],
+    "rotation": [
+     0.03215,
+     -2.53558,
+     0.17792
+    ],
+    "angular_velocity": [
+     -0.5518,
+     -0.8531,
+     -0.112
+    ],
+    "boost": 57.6
+   },
+   "target": [
+    252.53,
+    -1386.25,
+    17.01
+   ],
+   "reference": {
+    "time": 1.0653,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.245,
+    "boost": 1.065
+   },
+   "summary": {
+    "distance": 2372,
+    "v0": 1905,
+    "v_end": 0,
+    "angle_to_target_deg": -30.2,
+    "heading_vs_yaw_deg": -11.4
+   },
+   "path": [
+    [
+     0.0,
+     2616.7,
+     -1197.5,
+     46.3,
+     1905
+    ]
+   ],
+   "kind": "atterr"
+  },
+  {
+   "id": "lance-20-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -665.72,
+     3576.51,
+     17.01
+    ],
+    "velocity": [
+     -688.38,
+     563.42,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     2.37758,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 92.4
+   },
+   "target": [
+    -2949.39,
+    4182.9,
+    17.01
+   ],
+   "reference": {
+    "time": 1.3845,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.881,
+    "boost": 1.384
+   },
+   "summary": {
+    "distance": 2363,
+    "v0": 890,
+    "v_end": 0,
+    "angle_to_target_deg": 28.9,
+    "heading_vs_yaw_deg": 4.5
+   },
+   "path": [
+    [
+     0.0,
+     -665.7,
+     3576.5,
+     17.0,
+     890
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-21-atterr",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     1799.06,
+     -3021.48,
+     36.16
+    ],
+    "velocity": [
+     1048.42,
+     -712.64,
+     -138.82
+    ],
+    "rotation": [
+     0.01177,
+     -0.39747,
+     -0.06598
+    ],
+    "angular_velocity": [
+     0.1826,
+     0.665,
+     -1.1622
+    ],
+    "boost": 95.8
+   },
+   "target": [
+    3365.89,
+    -3218.0,
+    17.01
+   ],
+   "reference": {
+    "time": 0.9065,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.15,
+    "boost": 0.906
+   },
+   "summary": {
+    "distance": 1579,
+    "v0": 1268,
+    "v_end": 0,
+    "angle_to_target_deg": 15.6,
+    "heading_vs_yaw_deg": -11.4
+   },
+   "path": [
+    [
+     0.0,
+     1799.1,
+     -3021.5,
+     36.2,
+     1268
+    ]
+   ],
+   "kind": "atterr"
+  },
+  {
+   "id": "lance-22-atterr",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     969.38,
+     3477.32,
+     38.89
+    ],
+    "velocity": [
+     -159.4,
+     -1584.05,
+     -398.01
+    ],
+    "rotation": [
+     -0.09839,
+     -1.63799,
+     -0.19965
+    ],
+    "angular_velocity": [
+     -0.6695,
+     -0.0635,
+     -0.7086
+    ],
+    "boost": 54.3
+   },
+   "target": [
+    415.65,
+    2356.19,
+    17.01
+   ],
+   "reference": {
+    "time": 0.6527,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 0.785,
+    "boost": 0.653
+   },
+   "summary": {
+    "distance": 1250,
+    "v0": 1592,
+    "v_end": 0,
+    "angle_to_target_deg": -22.4,
+    "heading_vs_yaw_deg": -1.9
+   },
+   "path": [
+    [
+     0.0,
+     969.4,
+     3477.3,
+     38.9,
+     1592
+    ]
+   ],
+   "kind": "atterr"
+  },
+  {
+   "id": "lance-23-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     2767.83,
+     112.37,
+     17.01
+    ],
+    "velocity": [
+     -1913.61,
+     615.51,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     2.79117,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 65.0
+   },
+   "target": [
+    677.96,
+    -147.43,
+    17.01
+   ],
+   "reference": {
+    "time": 0.9341,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.048,
+    "boost": 0.934
+   },
+   "summary": {
+    "distance": 2106,
+    "v0": 2010,
+    "v_end": 0,
+    "angle_to_target_deg": 27.2,
+    "heading_vs_yaw_deg": 2.2
+   },
+   "path": [
+    [
+     0.0,
+     2767.8,
+     112.4,
+     17.0,
+     2010
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-24-atterr",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -155.62,
+     2309.03,
+     31.58
+    ],
+    "velocity": [
+     364.09,
+     -728.62,
+     -248.79
+    ],
+    "rotation": [
+     -0.09668,
+     -0.98214,
+     0.16495
+    ],
+    "angular_velocity": [
+     1.3513,
+     0.9413,
+     1.0052
+    ],
+    "boost": 54.9
+   },
+   "target": [
+    713.01,
+    207.45,
+    17.01
+   ],
+   "reference": {
+    "time": 1.3733,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.859,
+    "boost": 1.373
+   },
+   "summary": {
+    "distance": 2274,
+    "v0": 815,
+    "v_end": 0,
+    "angle_to_target_deg": -11.3,
+    "heading_vs_yaw_deg": -7.2
+   },
+   "path": [
+    [
+     0.0,
+     -155.6,
+     2309.0,
+     31.6,
+     815
+    ]
+   ],
+   "kind": "atterr"
+  },
+  {
+   "id": "lance-25-rebond",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -2172.24,
+     1916.16,
+     17.58
+    ],
+    "velocity": [
+     -421.16,
+     1178.16,
+     -95.72
+    ],
+    "rotation": [
+     0.03652,
+     1.85584,
+     0.00863
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 73.1
+   },
+   "target": [
+    -1663.87,
+    3586.08,
+    17.01
+   ],
+   "reference": {
+    "time": 0.9867,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.274,
+    "boost": 0.987
+   },
+   "summary": {
+    "distance": 1746,
+    "v0": 1251,
+    "v_end": 0,
+    "angle_to_target_deg": -33.3,
+    "heading_vs_yaw_deg": 3.3
+   },
+   "path": [
+    [
+     0.0,
+     -2172.2,
+     1916.2,
+     17.6,
+     1251
+    ]
+   ],
+   "kind": "rebond"
+  },
+  {
+   "id": "lance-26-atterr",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -2026.74,
+     -1656.7,
+     37.5
+    ],
+    "velocity": [
+     728.94,
+     -1608.86,
+     -110.9
+    ],
+    "rotation": [
+     -0.08693,
+     -1.04546,
+     0.10346
+    ],
+    "angular_velocity": [
+     -1.4717,
+     0.3179,
+     -0.06
+    ],
+    "boost": 78.7
+   },
+   "target": [
+    -2276.91,
+    -3827.77,
+    17.01
+   ],
+   "reference": {
+    "time": 1.0126,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.237,
+    "boost": 1.013
+   },
+   "summary": {
+    "distance": 2185,
+    "v0": 1766,
+    "v_end": 0,
+    "angle_to_target_deg": -36.7,
+    "heading_vs_yaw_deg": -5.7
+   },
+   "path": [
+    [
+     0.0,
+     -2026.7,
+     -1656.7,
+     37.5,
+     1766
+    ]
+   ],
+   "kind": "atterr"
+  },
+  {
+   "id": "lance-27-atterr",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     97.14,
+     -2563.02,
+     30.74
+    ],
+    "velocity": [
+     -1085.76,
+     1736.42,
+     -145.12
+    ],
+    "rotation": [
+     0.00419,
+     1.96116,
+     0.16015
+    ],
+    "angular_velocity": [
+     0.4302,
+     -1.494,
+     -0.3763
+    ],
+    "boost": 17.1
+   },
+   "target": [
+    -2513.2,
+    -1097.44,
+    17.01
+   ],
+   "reference": {
+    "time": 1.3155,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.462,
+    "boost": 1.316
+   },
+   "summary": {
+    "distance": 2994,
+    "v0": 2048,
+    "v_end": 0,
+    "angle_to_target_deg": 38.3,
+    "heading_vs_yaw_deg": 9.7
+   },
+   "path": [
+    [
+     0.0,
+     97.1,
+     -2563.0,
+     30.7,
+     2048
+    ]
+   ],
+   "kind": "atterr"
+  },
+  {
+   "id": "lance-28-atterr",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -92.61,
+     2991.82,
+     38.34
+    ],
+    "velocity": [
+     -204.23,
+     -547.12,
+     -253.22
+    ],
+    "rotation": [
+     0.0412,
+     -1.78322,
+     -0.06375
+    ],
+    "angular_velocity": [
+     1.2285,
+     -1.1372,
+     0.0568
+    ],
+    "boost": 98.5
+   },
+   "target": [
+    -166.26,
+    1740.94,
+    17.01
+   ],
+   "reference": {
+    "time": 0.9673,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.243,
+    "boost": 0.967
+   },
+   "summary": {
+    "distance": 1253,
+    "v0": 584,
+    "v_end": 0,
+    "angle_to_target_deg": 8.8,
+    "heading_vs_yaw_deg": -8.3
+   },
+   "path": [
+    [
+     0.0,
+     -92.6,
+     2991.8,
+     38.3,
+     584
+    ]
+   ],
+   "kind": "atterr"
+  },
+  {
+   "id": "lance-29-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -2472.8,
+     -41.5,
+     17.01
+    ],
+    "velocity": [
+     555.15,
+     1191.32,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     1.15318,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 77.9
+   },
+   "target": [
+    -2130.16,
+    1072.08,
+    17.01
+   ],
+   "reference": {
+    "time": 0.6957,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 0.842,
+    "boost": 0.696
+   },
+   "summary": {
+    "distance": 1165,
+    "v0": 1314,
+    "v_end": 0,
+    "angle_to_target_deg": 6.8,
+    "heading_vs_yaw_deg": -1.1
+   },
+   "path": [
+    [
+     0.0,
+     -2472.8,
+     -41.5,
+     17.0,
+     1314
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-30-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     1343.09,
+     2858.01,
+     17.01
+    ],
+    "velocity": [
+     -394.3,
+     -1732.34,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     -1.72129,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 90.7
+   },
+   "target": [
+    1108.11,
+    1211.27,
+    17.01
+   ],
+   "reference": {
+    "time": 0.7833,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 0.936,
+    "boost": 0.783
+   },
+   "summary": {
+    "distance": 1663,
+    "v0": 1777,
+    "v_end": 0,
+    "angle_to_target_deg": 0.5,
+    "heading_vs_yaw_deg": -4.2
+   },
+   "path": [
+    [
+     0.0,
+     1343.1,
+     2858.0,
+     17.0,
+     1777
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-31-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -541.8,
+     2425.92,
+     17.01
+    ],
+    "velocity": [
+     -460.65,
+     1907.01,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     1.92503,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 78.7
+   },
+   "target": [
+    -1525.59,
+    3808.77,
+    17.01
+   ],
+   "reference": {
+    "time": 0.7629,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 0.865,
+    "boost": 0.763
+   },
+   "summary": {
+    "distance": 1697,
+    "v0": 1962,
+    "v_end": 0,
+    "angle_to_target_deg": 15.1,
+    "heading_vs_yaw_deg": -6.7
+   },
+   "path": [
+    [
+     0.0,
+     -541.8,
+     2425.9,
+     17.0,
+     1962
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-32-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -1079.79,
+     2729.44,
+     17.01
+    ],
+    "velocity": [
+     -10.45,
+     477.07,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     1.527,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 83.6
+   },
+   "target": [
+    -259.36,
+    4027.1,
+    17.01
+   ],
+   "reference": {
+    "time": 1.1532,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.518,
+    "boost": 1.153
+   },
+   "summary": {
+    "distance": 1535,
+    "v0": 477,
+    "v_end": 0,
+    "angle_to_target_deg": -29.8,
+    "heading_vs_yaw_deg": 3.8
+   },
+   "path": [
+    [
+     0.0,
+     -1079.8,
+     2729.4,
+     17.0,
+     477
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-33-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -1239.18,
+     -335.49,
+     17.01
+    ],
+    "velocity": [
+     752.71,
+     616.06,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     0.79719,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 12.3
+   },
+   "target": [
+    -997.26,
+    1773.28,
+    17.01
+   ],
+   "reference": {
+    "time": 1.509,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.667,
+    "boost": 1.509
+   },
+   "summary": {
+    "distance": 2123,
+    "v0": 973,
+    "v_end": 0,
+    "angle_to_target_deg": 37.8,
+    "heading_vs_yaw_deg": -6.4
+   },
+   "path": [
+    [
+     0.0,
+     -1239.2,
+     -335.5,
+     17.0,
+     973
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-34-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -995.92,
+     1154.93,
+     17.01
+    ],
+    "velocity": [
+     -1447.4,
+     595.77,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     2.6571,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 25.2
+   },
+   "target": [
+    -1826.21,
+    3103.23,
+    17.01
+   ],
+   "reference": {
+    "time": 1.0392,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.353,
+    "boost": 1.039
+   },
+   "summary": {
+    "distance": 2118,
+    "v0": 1565,
+    "v_end": 0,
+    "angle_to_target_deg": -39.2,
+    "heading_vs_yaw_deg": 5.4
+   },
+   "path": [
+    [
+     0.0,
+     -995.9,
+     1154.9,
+     17.0,
+     1565
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-35-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -2274.96,
+     2815.14,
+     17.01
+    ],
+    "velocity": [
+     2172.22,
+     25.78,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     -0.15116,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 22.0
+   },
+   "target": [
+    -1275.19,
+    2420.09,
+    17.01
+   ],
+   "reference": {
+    "time": 0.471,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 0.495,
+    "boost": 0.471
+   },
+   "summary": {
+    "distance": 1075,
+    "v0": 2172,
+    "v_end": 0,
+    "angle_to_target_deg": -12.9,
+    "heading_vs_yaw_deg": 9.3
+   },
+   "path": [
+    [
+     0.0,
+     -2275.0,
+     2815.1,
+     17.0,
+     2172
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-36-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     1154.6,
+     311.69,
+     17.01
+    ],
+    "velocity": [
+     -110.7,
+     -393.62,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     -1.827,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 7.9
+   },
+   "target": [
+    -60.76,
+    -1594.1,
+    17.01
+   ],
+   "reference": {
+    "time": 1.9463,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 2.084,
+    "boost": 1.946
+   },
+   "summary": {
+    "distance": 2260,
+    "v0": 409,
+    "v_end": 0,
+    "angle_to_target_deg": -17.8,
+    "heading_vs_yaw_deg": -1.0
+   },
+   "path": [
+    [
+     0.0,
+     1154.6,
+     311.7,
+     17.0,
+     409
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-37-atterr",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -1143.31,
+     541.0,
+     48.84
+    ],
+    "velocity": [
+     355.97,
+     -878.41,
+     -276.34
+    ],
+    "rotation": [
+     -0.10945,
+     -1.06825,
+     -0.09598
+    ],
+    "angular_velocity": [
+     -0.2414,
+     -0.9442,
+     0.7028
+    ],
+    "boost": 17.1
+   },
+   "target": [
+    -178.04,
+    -1449.45,
+    17.01
+   ],
+   "reference": {
+    "time": 1.4871,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.744,
+    "boost": 1.487
+   },
+   "summary": {
+    "distance": 2212,
+    "v0": 948,
+    "v_end": 0,
+    "angle_to_target_deg": -2.9,
+    "heading_vs_yaw_deg": -6.7
+   },
+   "path": [
+    [
+     0.0,
+     -1143.3,
+     541.0,
+     48.8,
+     948
+    ]
+   ],
+   "kind": "atterr"
+  },
+  {
+   "id": "lance-38-rebond",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     639.64,
+     -1957.2,
+     21.28
+    ],
+    "velocity": [
+     -1884.97,
+     -187.3,
+     -140.82
+    ],
+    "rotation": [
+     -0.00105,
+     3.0687,
+     -0.05008
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 34.7
+   },
+   "target": [
+    -1024.61,
+    -2204.57,
+    17.01
+   ],
+   "reference": {
+    "time": 0.7676,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 0.888,
+    "boost": 0.768
+   },
+   "summary": {
+    "distance": 1683,
+    "v0": 1894,
+    "v_end": 0,
+    "angle_to_target_deg": 12.6,
+    "heading_vs_yaw_deg": 9.9
+   },
+   "path": [
+    [
+     0.0,
+     639.6,
+     -1957.2,
+     21.3,
+     1894
+    ]
+   ],
+   "kind": "rebond"
+  },
+  {
+   "id": "lance-39-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -600.44,
+     -2253.65,
+     17.01
+    ],
+    "velocity": [
+     285.19,
+     -2164.43,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     -1.54659,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 84.2
+   },
+   "target": [
+    -1197.9,
+    -3680.91,
+    17.01
+   ],
+   "reference": {
+    "time": 0.6757,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 0.709,
+    "boost": 0.676
+   },
+   "summary": {
+    "distance": 1547,
+    "v0": 2183,
+    "v_end": 0,
+    "angle_to_target_deg": -24.1,
+    "heading_vs_yaw_deg": 6.1
+   },
+   "path": [
+    [
+     0.0,
+     -600.4,
+     -2253.6,
+     17.0,
+     2183
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-40-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -1208.36,
+     -139.22,
+     17.01
+    ],
+    "velocity": [
+     -531.71,
+     -289.53,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     -2.73599,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 76.6
+   },
+   "target": [
+    -3117.76,
+    -1533.23,
+    17.01
+   ],
+   "reference": {
+    "time": 1.4897,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 2.042,
+    "boost": 1.49
+   },
+   "summary": {
+    "distance": 2364,
+    "v0": 605,
+    "v_end": 0,
+    "angle_to_target_deg": 12.9,
+    "heading_vs_yaw_deg": 5.3
+   },
+   "path": [
+    [
+     0.0,
+     -1208.4,
+     -139.2,
+     17.0,
+     605
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-41-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     656.13,
+     -2281.25,
+     17.01
+    ],
+    "velocity": [
+     -1013.14,
+     178.52,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     2.81155,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 10.6
+   },
+   "target": [
+    -1029.96,
+    -1757.18,
+    17.01
+   ],
+   "reference": {
+    "time": 1.2627,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.386,
+    "boost": 1.263
+   },
+   "summary": {
+    "distance": 1766,
+    "v0": 1029,
+    "v_end": 0,
+    "angle_to_target_deg": 1.6,
+    "heading_vs_yaw_deg": 8.9
+   },
+   "path": [
+    [
+     0.0,
+     656.1,
+     -2281.3,
+     17.0,
+     1029
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-42-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -256.23,
+     -2507.42,
+     17.01
+    ],
+    "velocity": [
+     -1570.42,
+     868.86,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     2.77071,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 35.7
+   },
+   "target": [
+    -1853.7,
+    -1174.33,
+    17.01
+   ],
+   "reference": {
+    "time": 0.9606,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.159,
+    "boost": 0.961
+   },
+   "summary": {
+    "distance": 2081,
+    "v0": 1795,
+    "v_end": 0,
+    "angle_to_target_deg": -18.6,
+    "heading_vs_yaw_deg": -7.7
+   },
+   "path": [
+    [
+     0.0,
+     -256.2,
+     -2507.4,
+     17.0,
+     1795
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-43-atterr",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -1674.38,
+     -1086.75,
+     41.3
+    ],
+    "velocity": [
+     -1018.12,
+     -1680.64,
+     -201.14
+    ],
+    "rotation": [
+     -0.09634,
+     -2.17462,
+     -0.07351
+    ],
+    "angular_velocity": [
+     0.6445,
+     -1.3792,
+     -1.4773
+    ],
+    "boost": 2.9
+   },
+   "target": [
+    -2886.83,
+    -2791.74,
+    17.01
+   ],
+   "reference": {
+    "time": 1.0197,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.065,
+    "boost": 1.02
+   },
+   "summary": {
+    "distance": 2092,
+    "v0": 1965,
+    "v_end": 0,
+    "angle_to_target_deg": -0.8,
+    "heading_vs_yaw_deg": 3.4
+   },
+   "path": [
+    [
+     0.0,
+     -1674.4,
+     -1086.7,
+     41.3,
+     1965
+    ]
+   ],
+   "kind": "atterr"
+  },
+  {
+   "id": "lance-44-rebond",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -2017.14,
+     -2469.38,
+     19.4
+    ],
+    "velocity": [
+     362.47,
+     262.14,
+     -41.72
+    ],
+    "rotation": [
+     0.03488,
+     0.54042,
+     -0.03449
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 75.7
+   },
+   "target": [
+    -1171.14,
+    -1213.25,
+    17.01
+   ],
+   "reference": {
+    "time": 1.1533,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.52,
+    "boost": 1.153
+   },
+   "summary": {
+    "distance": 1514,
+    "v0": 447,
+    "v_end": 0,
+    "angle_to_target_deg": 25.1,
+    "heading_vs_yaw_deg": 4.9
+   },
+   "path": [
+    [
+     0.0,
+     -2017.1,
+     -2469.4,
+     19.4,
+     447
+    ]
+   ],
+   "kind": "rebond"
+  },
+  {
+   "id": "lance-45-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     -1967.27,
+     1128.84,
+     17.01
+    ],
+    "velocity": [
+     -1081.31,
+     -665.19,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     -2.41367,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 15.8
+   },
+   "target": [
+    -3126.84,
+    -792.77,
+    17.01
+   ],
+   "reference": {
+    "time": 1.3345,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.621,
+    "boost": 1.335
+   },
+   "summary": {
+    "distance": 2244,
+    "v0": 1270,
+    "v_end": 0,
+    "angle_to_target_deg": 17.2,
+    "heading_vs_yaw_deg": -10.1
+   },
+   "path": [
+    [
+     0.0,
+     -1967.3,
+     1128.8,
+     17.0,
+     1270
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-46-sol",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     1736.7,
+     -1703.07,
+     17.01
+    ],
+    "velocity": [
+     -1788.5,
+     559.6,
+     0.0
+    ],
+    "rotation": [
+     0.0,
+     3.03502,
+     0.0
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 91.4
+   },
+   "target": [
+    -219.75,
+    -2905.42,
+    17.01
+   ],
+   "reference": {
+    "time": 1.0382,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.225,
+    "boost": 1.038
+   },
+   "summary": {
+    "distance": 2296,
+    "v0": 1874,
+    "v_end": 0,
+    "angle_to_target_deg": 37.7,
+    "heading_vs_yaw_deg": -11.3
+   },
+   "path": [
+    [
+     0.0,
+     1736.7,
+     -1703.1,
+     17.0,
+     1874
+    ]
+   ],
+   "kind": "sol"
+  },
+  {
+   "id": "lance-47-rebond",
+   "category": "lance",
+   "replay": null,
+   "player": null,
+   "start": {
+    "location": [
+     1759.99,
+     477.17,
+     19.55
+    ],
+    "velocity": [
+     1821.64,
+     551.65,
+     2.14
+    ],
+    "rotation": [
+     0.00974,
+     0.13206,
+     0.04511
+    ],
+    "angular_velocity": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "boost": 13.8
+   },
+   "target": [
+    3382.79,
+    1605.21,
+    17.01
+   ],
+   "reference": {
+    "time": 0.8938,
+    "speed_at_target": 0,
+    "boost_used": 0,
+    "dashes": 0,
+    "time_to_supersonic": null
+   },
+   "ideal_straight": {
+    "no_boost": 1.038,
+    "boost": 0.894
+   },
+   "summary": {
+    "distance": 1976,
+    "v0": 1903,
+    "v_end": 0,
+    "angle_to_target_deg": 27.2,
+    "heading_vs_yaw_deg": 9.3
+   },
+   "path": [
+    [
+     0.0,
+     1760.0,
+     477.2,
+     19.6,
+     1903
+    ]
+   ],
+   "kind": "rebond"
+  }
+ ]
+}

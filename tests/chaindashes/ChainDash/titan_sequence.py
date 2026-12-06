@@ -1,5 +1,5 @@
 # Séquence de Titan frame par frame, pour la comparer à la trace du bot (skill /chaindash, étape 3).
-#   python -I -X utf8 ChainDash/titan_sequence.py 892C16A8-2875 892C16A8-5325
+#   python -I -X utf8 tests/chaindashes/ChainDash/titan_sequence.py 892C16A8-2875 892C16A8-5325
 # Colonnes : t depuis le départ du scénario, z, vz, vitesse, pitch, roulis (+ = côté droit en bas),
 # boost (%), B/J/D/P = boost/saut/dodge/powerslide actifs, throttle/steer bruts (128 = neutre ;
 # en l'air, steer = lacet), vitesses de rotation dans le repère voiture en deg/s (wR roulis, + = vers

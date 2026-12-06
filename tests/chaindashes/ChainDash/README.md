@@ -1,5 +1,10 @@
 # ChainDash — reproduire l'accélération de Titan
 
+> **Emplacement** : tout ce qui sert aux tests du chaindash vit dans `tests/chaindashes/` (ce dossier
+> `ChainDash/`, `ChainDashBench/`, `GoToBot/`, `replays_titan/`, `state_setting_chaindash.py`). Le
+> dépôt principal ne garde que l'action `RedUtils/Actions/ChainDash.cs`, utilisable par n'importe quel
+> bot (`Action = new ChainDash(cible)`), avec les réglages retenus ici comme défauts du code.
+
 Titan accélère au sol en **enchaînant des micro-dashes** : un saut très court, un dodge immédiat,
 et la voiture ne décolle que de ~12 uu. On veut des cas de test tirés de ses replays, une
 référence de temps pour chacun, puis un bot qui fait au moins aussi bien.
@@ -9,7 +14,7 @@ référence de temps pour chacun, puis un bot qui fait au moins aussi bien.
 | 1 | Repérer les chaindashes dans les replays → scénarios de state setting | `extract_scenarios.py` → `scenarios.json` |
 | 2 | Bot à fonction unique : on lui donne une position, il roule jusqu'à elle | `../GoToBot/` |
 | 3 | Cible et temps de référence par scénario, faire rouler GoToBot dessus | `ScenarioRunner` (dans GoToBot) |
-| 4 | Reproduire les chaindashes | `RedUtils/Actions/ChainDash.cs` + banc `../ChainDashBench/`, boucle : skill `/chaindash`, suivi : `JOURNAL.md` |
+| 4 | Reproduire les chaindashes | `RedUtils/Actions/ChainDash.cs` (racine du dépôt) + banc `../ChainDashBench/`, boucle : skill `/chaindash`, suivi : `JOURNAL.md` |
 
 ## Ce que fait Titan (mesuré sur le replay fourni, 413 micro-dashes)
 
@@ -25,15 +30,15 @@ référence de temps pour chacun, puis un bot qui fait au moins aussi bien.
 Une chaîne commence presque toujours par un **dodge d'entrée plus haut** (wavedash classique, dodge
 vers z ≈ 50-60 en redescendant), suivi des micro-dashes à z ≈ 27-30.
 
-Pour comparaison, le wavedash actuel de `Drive` dure ~1 s (`../wavedash.txt`). Titan en place un
+Pour comparaison, le wavedash actuel de `Drive` dure ~1 s (`../../../wavedash.txt`). Titan en place un
 toutes les 0,13 s.
 
 ## Étape 1 — extraction
 
 ```powershell
 pip install subtr-actor-py                     # parseur de replays (bindings Rust/boxcars)
-python ChainDash/extract_scenarios.py replays_titan/        # dossier ou fichiers .replay
-python ChainDash/extract_scenarios.py replays_titan/ --player Titan -o ChainDash/scenarios.json
+python tests/chaindashes/ChainDash/extract_scenarios.py tests/chaindashes/replays_titan/        # dossier ou fichiers .replay
+python tests/chaindashes/ChainDash/extract_scenarios.py tests/chaindashes/replays_titan/ --player Titan -o tests/chaindashes/ChainDash/scenarios.json
 ```
 
 Un épisode est construit en quatre temps :
@@ -113,7 +118,7 @@ droit, au sol, au-dessus de 2000 uu/s ; temps de référence = son franchissemen
 `reference.time_to_supersonic`. `scenarios.json` n'est pas modifié.
 
 ```powershell
-C:\Python315\python.exe -X utf8 ChainDash/extend_scenarios.py
+C:\Python315\python.exe -X utf8 tests/chaindashes/ChainDash/extend_scenarios.py
 ```
 
 Banc : option `--long` ; GoToBot : argument `--long`.
@@ -125,7 +130,7 @@ au sol, en atterrissage ou en rebond, en glissade, cible à ±40° du nez, boost
 idéal en ligne droite avec boost. Banc : `--moving` ; GoToBot : `--moving`.
 
 ```powershell
-python ChainDash/generate_moving.py
+python tests/chaindashes/ChainDash/generate_moving.py
 ```
 
 ## Étapes 2 et 3 — GoToBot et le banc
@@ -143,7 +148,7 @@ Titan dispose du même boost au départ.
    du trajet déjà fait sur l'élan (50 ms au plus).
 3. Il donne la cible à GoToBot et chronomètre le franchissement du plan d'arrivée. Timeout :
    max(3 × t_Titan, t_Titan + 2 s).
-4. Il écrit une ligne `[GOTO]` en console et dans `ChainDash/results/goto_<date>.csv`, puis un
+4. Il écrit une ligne `[GOTO]` en console et dans `tests/chaindashes/ChainDash/results/goto_<date>.csv`, puis un
    bilan à la fin.
 
 Réglages en tête de `ScenarioRunner` : `UseBoost`, `Repeats` (2 passages), `Only` (filtre sur
@@ -151,7 +156,7 @@ l'id ou la catégorie, par exemple `{ "jeu" }`).
 
 ### Lancer
 
-1. `dotnet build GoToBot/GoToBot.csproj` (hors de `Bot.sln` : une erreur ici ne casse pas le bot).
+1. `dotnet build tests/chaindashes/GoToBot/GoToBot.csproj` (hors de `Bot.sln` : une erreur ici ne casse pas le bot).
 2. RLBot : ajouter `GoToBot/GoToBot.cfg`, **match à une seule voiture**, state setting activé,
    temps illimité de préférence.
 3. Lire les lignes `[GOTO]` dans la console du bot. Format (valeurs **fictives**, aucune mesure
@@ -194,3 +199,11 @@ d'arrivée celle de GoToBot.
 GoToBot en mode `--chaindash` (entrée VS Code « GoToBot : ChainDash »).
 
 Il faut `native/build-native.ps1 -SkipCuda` une fois, pour RocketGPUC.
+
+## Départs écrits à la main
+
+`../state_setting_chaindash.py` (`TEST_STATES`) : départs écrits à la main, joués en jeu avec
+« GoToBot : ChainDash (manuel) » (GoToBot `--manual` lit la cible dans `manual_target.json`). Au banc
+hors jeu : `python tests/chaindashes/ChainDash/manual_to_bench.py` écrit `scenarios_manuels.json`,
+puis `ChainDashBench eval --min-contact 2 --manual`.
+

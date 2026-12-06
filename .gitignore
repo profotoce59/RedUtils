@@ -382,6 +382,8 @@ native/collision_meshes/
 # Banc de duel : resultats
 duel-results/
 # Banc chaindash (GoToBot) : resultats
-ChainDash/results/
+tests/chaindashes/ChainDash/results/
+tests/chaindashes/ChainDash/manual_target.json
+tests/chaindashes/ChainDash/manual_target.json.tmp
 # Banc chaindash hors jeu : sorties
-ChainDash/bench/
+tests/chaindashes/ChainDash/bench/

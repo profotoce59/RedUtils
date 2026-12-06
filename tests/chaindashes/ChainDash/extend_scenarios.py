@@ -18,7 +18,7 @@ Ce script lit scenarios.json et le replay, et ecrit scenarios_long.json :
 scenarios.json n'est pas modifie : ses references et le journal restent comparables.
 
 Usage (C:\\Python315, sans -I : il masque subtr_actor) :
-    C:\\Python315\\python.exe -X utf8 ChainDash/extend_scenarios.py [--extra 1500]
+    C:\\Python315\\python.exe -X utf8 tests/chaindashes/ChainDash/extend_scenarios.py [--extra 1500]
 """
 import argparse
 import json
@@ -141,7 +141,7 @@ def main():
 
     res = {
         "description": "Version longue de scenarios.json (cible repoussee jusqu'au supersonique). "
-                       "Genere par ChainDash/extend_scenarios.py, voir son en-tete.",
+                       "Genere par tests/chaindashes/ChainDash/extend_scenarios.py, voir son en-tete.",
         "measure": src.get("measure"),
         "extra": args.extra,
         "scenarios": out,

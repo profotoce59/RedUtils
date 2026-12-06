@@ -1,13 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Banc chaindash hors jeu : rejoue les scénarios de ChainDash/scenarios.json dans RocketGPU (CPU),
-    une arène par scénario, en parallèle, avec le MÊME contrôleur que le bot en jeu
-    (RedUtils/Actions/ChainDash.cs). Mesure d'arrivée identique à GoToBot (Scenario.cs, lié).
+    Banc chaindash hors jeu : rejoue les scénarios de tests/chaindashes/ChainDash/scenarios.json dans
+    RocketGPU (CPU), une arène par scénario, en parallèle, avec le MÊME contrôleur que le bot en jeu
+    (RedUtils/Actions/ChainDash.cs). Mesure d'arrivée identique à GoToBot (Scenario.cs, lié) ;
+    réglages, plages de recherche et params.json : ParamsIO.cs (lié).
     Modes eval / search / trace : voir Program.cs et le skill /chaindash.
 
-    Hors de Bot.sln volontairement.
-      dotnet build ChainDashBench/ChainDashBench.csproj -c Release
+    Hors de Bot.sln volontairement. Construit hors du dépôt, dans ../chaindash-builds : tâche
+    VS Code « chaindash: build banc », ou la commande du skill /chaindash.
   -->
 
   <PropertyGroup>
@@ -24,14 +25,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\RedUtils\RedUtils.csproj" />
+    <ProjectReference Include="..\..\..\RedUtils\RedUtils.csproj" />
     <Compile Include="..\GoToBot\Scenario.cs" Link="Scenario.cs" />
+    <Compile Include="..\GoToBot\ParamsIO.cs" Link="ParamsIO.cs" />
   </ItemGroup>
 
-  <!-- RocketGPUC (build CPU) et meshes : construits par native/build-native.ps1. -->
+  <!-- RocketGPUC (build CPU) et meshes : construits par native/build-native.ps1 (racine du dépôt). -->
   <ItemGroup>
-    <RocketGPUCLib Include="$(MSBuildThisFileDirectory)..\native\RocketGPUC\build\**\RocketGPUC.dll" />
-    <RocketGPUMesh Include="$(MSBuildThisFileDirectory)..\native\collision_meshes\soccar\*.cmf" />
+    <RocketGPUCLib Include="$(MSBuildThisFileDirectory)..\..\..\native\RocketGPUC\build\**\RocketGPUC.dll" />
+    <RocketGPUMesh Include="$(MSBuildThisFileDirectory)..\..\..\native\collision_meshes\soccar\*.cmf" />
   </ItemGroup>
 
   <Target Name="CopyRocketGPUC" AfterTargets="Build">

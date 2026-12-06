@@ -18,8 +18,8 @@ bot qui passe a 300 uu a cote n'a pas vraiment atteint la cible.
 
 Usage :
     pip install subtr-actor-py       (parseur de replays, bindings Rust/boxcars)
-    python ChainDash/extract_scenarios.py replays_titan/*.replay
-    python ChainDash/extract_scenarios.py replays_titan/ --player Titan -o ChainDash/scenarios.json
+    python tests/chaindashes/ChainDash/extract_scenarios.py tests/chaindashes/replays_titan/*.replay
+    python tests/chaindashes/ChainDash/extract_scenarios.py tests/chaindashes/replays_titan/ --player Titan -o tests/chaindashes/ChainDash/scenarios.json
 
 Unites du replay (verifiees sur le replay fourni) :
   - 30 frames/s ; positions et vitesses en uu, uu/s ;

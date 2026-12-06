@@ -620,3 +620,74 @@ temps ÷ temps idéal en ligne droite avec boost, avec le jeu ouvert compté ×3
   phase d'attente : inchangé.
 - **Conséquence** : les mesures GoToBot `--moving` antérieures sont faussées pour les départs au
   sol ; à refaire.
+
+## 2026-12-05 — chaindash adaptatif : juste ce qu'il faut pour passer supersonique
+
+- **Demande de Romain** : ne pas brûler de boost ; selon la vitesse de départ, ne faire que le
+  nécessaire — si un seul wavedash suffit à passer supersonique, on ne fait qu'un wavedash, puis on
+  garde le supersonique sur les roues.
+- **Constat de départ** (ses 18 départs écrits à la main, `state_setting_chaindash.py`, banc fidèle) :
+  à v0 ≥ 1500, l'entrée de Titan booste toute la montée (`EntryPushSpeed`), dodge à 2120-2290 avec le
+  nez à −18°, la voiture frotte sur l'avant de la caisse, le roulis du dodge continue jusqu'à −110°,
+  jamais sur les roues : supersonique atteint puis perdu (L3 : 2289 → 2063). Le powerslide
+  (`HandbrakeTicks` 8/30/999) n'y peut rien : les roues ne touchent pas. Sans boost à la montée, L3
+  se pose bien à 2200… puis la chaîne relance un dash latéral et retombe à 2110.
+- **Changements (logique, `ChainDash.cs`)**, chacun mesuré :
+  1. **Croisière** (`CruiseSpeed` 2200, `CruiseReEntrySpeed` 2100) : à 2200, plus de dash ni de
+     boost, throttle seul (il tient la vitesse au sol) ; pas de nouvelle entrée avant 2100. **Seulement
+     au sol ou après un wavedash simple** : appliquée à une chaîne de Titan en plein balancement, la
+     voiture se pose penchée, rebondit et perd le supersonique (tests longs, arrivées ≥ 2200 : 25 → 11).
+     La chaîne continue donc tant qu'elle tient.
+  2. **Wavedash simple adaptatif** (`WaveGain` 450, `WaveBoostGain` 300) : à l'entrée, si
+     vitesse + 450 (+ 300 s'il reste du boost) ≥ 2200, au lieu de la séquence de Titan : saut, à plat
+     nez +10° (`WaveNoseDeg`), boost seulement tant que vitesse + 450 < 2200, **dodge avant** à z ≤ 30
+     en descente (`WaveDodgeZ`), pas de cancel. Grille : à z 40 front flip (nez −36°), le cancel ne
+     change rien sous z 35, nez 10° le meilleur. L3 : posé 3 ticks après le dodge, **2286 tenus
+     jusqu'à l'arrivée, 0 boost**.
+  3. **Dodge droit devant, cible dans l'axe** (`WaveMaxAngleDeg` 5) : viser la cible avec le dodge
+     est pire (composante latérale amplifiée par la vitesse, voiture posée en biais : A0 2164 → 2131,
+     plus l'angle est grand, pire c'est). On tourne au sol d'abord.
+  4. **Garde-fou de distance** (`WaveTime` 0,95 s) : pas de wavedash si la cible est plus près que
+     vitesse de vol (boost compris) × 0,95 s ; sinon l'entrée de Titan comme avant. Sans lui :
+     supersonique 29 → 19 sur les départs lancés (arrivée pendant le vol).
+  - `LandHandbrakeTicks` (powerslide à la réception) : 8 et 15 ticks ne changent rien, laissé à 0.
+- **Résultat** (banc fidèle, `--min-contact 2` ; référence entre parenthèses) :
+
+  | banc | enchaînés | supersonique | arrivées ≥ 2200 | boost | temps / sans dash |
+  |---|---|---|---|---|---|
+  | court | 78 (78) | 7 (7) | 6 (6) | 413 (413) | 1,1891 (1,1891), identique |
+  | long | 143 (143) | 40 (40) | 26 (25) | **547 (615)** | **1,0950** (1,0962) |
+  | lancés générés | 41 (40) | 30 (29) | 13 (14) | 497 (504) | **1,0645** (1,0694) |
+  | manuels (18) | 12 (10) | 16 (15) | **11 (4)** | **168 (198)** | **1,0590** (1,0639) |
+
+  Départ perturbé (`--start-dvz 2.5 --start-dv -9`) : court identique, long et lancés sans recul
+  (boost 936 → 870 sur le long). Ressemblance Titan : 2875 et 5325 inchangés (banc court identique).
+- **Par départ manuel** : L3, L4, D1, D2, B0 arrivent à 2286-2289 (avant 2063-2296) avec 0 boost
+  (avant 8-15) ; A0/A1 2236 (1750/2175) ; A3 2230 (1463) ; P0 2079 (1808). Le wavedash coûte
+  ≈ 0,05-0,07 s sur 2000 uu (vol de 0,95 s contre dodge à 0,62 s), gagne 0,1 s sur 5000 uu (D2).
+  L5 (2200 au départ) : croisière sans boost, arrive à 2200 au lieu de 2299 (+0,037 s), voulu.
+- **Décision** : gardé (aucun recul d'enchaînés ni de supersonique, moins de boost).
+- **Piste suivante** : validation en jeu (`GoToBot : ChainDash (manuel)` + `state_setting_chaindash.py`) ;
+  départs en atterrissage (R0, R1) : relance à l'impact comme Titan au lieu d'attendre d'être posé ;
+  wavedash plus court (le vol de 0,95 s est le gros du coût sur 2000 uu).
+- Dossiers : ChainDash/bench/20261205_adaptatif (court, long, moving, manuel) et
+  ChainDash/bench/20261205_adaptatif_ref (référence).
+
+## 2026-12-06 — rangement : tous les tests dans `tests/chaindashes/`
+
+- **Demande de Romain** : garder dans le dépôt principal la seule action `RedUtils/Actions/ChainDash.cs`,
+  utilisable par n'importe quel bot ; tout ce qui sert aux tests va dans `tests/chaindashes/`.
+- **Déplacé** dans `tests/chaindashes/` : `ChainDash/` (ce dossier), `ChainDashBench/`, `GoToBot/`,
+  `replays_titan/`, `state_setting_chaindash.py`. Disposition relative inchangée entre eux.
+- **Sorti de `ChainDash.cs`** vers `tests/chaindashes/GoToBot/ParamsIO.cs` (lié dans le banc comme
+  `Scenario.cs`) : les plages de recherche (`ParamsIO.Ranges`, ex-attributs `[ChainDashRange]`), la
+  lecture / écriture de `params.json`, la recherche du dossier `ChainDash/`. La trace tick par tick
+  en jeu passe dans GoToBot (`AfterAction`). L'action n'utilise plus que les défauts du code
+  (`new ChainDash(cible)`) ou les `ChainDashParams` passés par le bot : **une version gardée doit
+  être écrite dans les défauts du code**, `params.json` ne sert qu'aux tests.
+- `ChainDashBench` retiré de `Bot.sln` (hors solution, comme GoToBot). VS Code, `.gitignore`,
+  `CLAUDE.md` et le skill suivent les nouveaux chemins.
+- **Nouveau** : `manual_to_bench.py` + `ChainDashBench --manual` (`scenarios_manuels.json`) pour jouer
+  au banc les départs de `state_setting_chaindash.py`.
+- **Vérification** : les quatre bancs (court, long, lancés, manuels) redonnent des `results.csv`
+  identiques à ceux d'avant le déplacement.

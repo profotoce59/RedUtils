@@ -3,12 +3,12 @@
 # RLBot ne donne pas. Sert à comprendre la mécanique avant de la coder dans ChainDashController.
 # Ne sert PAS au contrôleur (qui ne doit lire que ce que RLBot donne).
 #
-#   python -I ChainDash/rglab.py            -> petite démo (dodge bas, penché)
+#   python -I tests/chaindashes/ChainDash/rglab.py            -> petite démo (dodge bas, penché)
 #   from rglab import Sim, ctl, angles      -> dans un script d'expérience
 #
 # Il faut native/RocketGPUC/build/Release/RocketGPUC.dll (native/build-native.ps1 -SkipCuda).
 import ctypes as C, math, os
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))  # racine du dépôt (native/)
 class V(C.Structure): _fields_=[("x",C.c_float),("y",C.c_float),("z",C.c_float)]
 class Car(C.Structure):
     _fields_=[("pos",V),("vel",V),("ang",V),("fwd",V),("right",V),("up",V),

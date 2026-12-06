@@ -19,7 +19,7 @@ banc avec --moving et par GoToBot avec --moving) :
 Pas de temps de Titan : la reference est l'ideal en ligne droite avec boost (meme modele que
 extract_scenarios.py et le banc). Graine fixe : le fichier est reproductible.
 
-    python ChainDash/generate_moving.py [--count 48] [--seed 2026]
+    python tests/chaindashes/ChainDash/generate_moving.py [--count 48] [--seed 2026]
 """
 import argparse
 import json

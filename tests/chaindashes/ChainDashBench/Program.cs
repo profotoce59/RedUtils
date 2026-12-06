@@ -11,14 +11,15 @@ using RedUtils.Math;
 namespace ChainDash
 {
 	/// <summary>
-	/// Banc chaindash hors jeu. Voir le skill /chaindash et ChainDash/README.md.
+	/// Banc chaindash hors jeu. Voir le skill /chaindash et tests/chaindashes/ChainDash/README.md.
 	///
 	/// <code>
 	/// ChainDashBench eval   [--params F] [--only a,b] [--synthetic 32]
 	/// ChainDashBench search [--iters 2000] [--seed 1] [--explore 0.25] [--save] [--params F] [--only ..] [--synthetic N]
 	/// ChainDashBench trace  --id 7203 [--params F] [--baseline]
 	/// options communes : --threads N, --out DIR, --long (scénarios allongés jusqu'au supersonique),
-	/// --moving (départs lancés générés, ChainDash/scenarios_moving.json)
+	/// --moving (départs lancés générés, ChainDash/scenarios_moving.json),
+	/// --manual (départs écrits à la main, ChainDash/scenarios_manuels.json)
 	/// </code>
 	///
 	/// Sorties dans ChainDash/bench/&lt;date&gt;_&lt;mode&gt;/. Les deux dernières lignes sont stables :
@@ -41,22 +42,23 @@ namespace ChainDash
 				return 3;
 			}
 
-			string dir = ChainDashParams.FindChainDashDir();
+			string dir = ParamsIO.FindChainDashDir();
 			if (dir == null)
 			{
 				Console.WriteLine("[BENCH] ChainDash/scenarios.json introuvable (lancer ChainDash/extract_scenarios.py).");
 				return 3;
 			}
 
-			string scenarioFile = Path.Combine(dir, opt.Moving ? "scenarios_moving.json" : opt.Long ? "scenarios_long.json" : "scenarios.json");
+			string scenarioFile = Path.Combine(dir, opt.Manual ? "scenarios_manuels.json"
+				: opt.Moving ? "scenarios_moving.json" : opt.Long ? "scenarios_long.json" : "scenarios.json");
 			if (!File.Exists(scenarioFile))
 			{
-				Console.WriteLine($"[BENCH] {scenarioFile} introuvable (lancer ChainDash/{(opt.Moving ? "generate_moving.py" : "extend_scenarios.py")}).");
+				Console.WriteLine($"[BENCH] {scenarioFile} introuvable (lancer ChainDash/{(opt.Manual ? "manual_to_bench.py" : opt.Moving ? "generate_moving.py" : "extend_scenarios.py")}).");
 				return 3;
 			}
 			List<Scenario> scenarios = Scenario.Load(scenarioFile);
 			// Départs lancés : le fichier est déjà fait de départs générés, pas de synth en plus.
-			if (opt.Moving && !opt.SyntheticGiven) opt.Synthetic = 0;
+			if ((opt.Moving || opt.Manual) && !opt.SyntheticGiven) opt.Synthetic = 0;
 			if (opt.Synthetic > 0)
 				scenarios.AddRange(Synthetic.Generate(opt.Synthetic, opt.SyntheticSeed, opt.Long ? Synthetic.LongExtra : 0f));
 			if (opt.Only.Length > 0)
@@ -68,14 +70,14 @@ namespace ChainDash
 			}
 
 			string paramsPath = opt.ParamsPath ?? Path.Combine(dir, "params.json");
-			ChainDashParams start = ChainDashParams.Load(paramsPath);
+			ChainDashParams start = ParamsIO.Load(paramsPath);
 			string paramsSource = start != null ? paramsPath : "défauts du code (ChainDash.cs)";
 			start ??= new ChainDashParams();
 
 			string outDir = opt.OutDir ?? Path.Combine(dir, "bench", $"{DateTime.Now:yyyyMMdd_HHmmss}_{opt.Mode}");
 			Directory.CreateDirectory(outDir);
 
-			Console.WriteLine($"[BENCH] mode={opt.Mode}{(opt.Long ? " LONG" : "")}{(opt.Moving ? " LANCÉS" : "")} scénarios={scenarios.Count} threads={opt.Threads} réglages={paramsSource}");
+			Console.WriteLine($"[BENCH] mode={opt.Mode}{(opt.Long ? " LONG" : "")}{(opt.Moving ? " LANCÉS" : "")}{(opt.Manual ? " MANUELS" : "")} scénarios={scenarios.Count} threads={opt.Threads} réglages={paramsSource}");
 
 			return opt.Mode switch
 			{
@@ -110,7 +112,7 @@ namespace ChainDash
 		{
 			var sw = Stopwatch.StartNew();
 			var rng = new Random(opt.Seed);
-			var ranges = ChainDashParams.Searchable;
+			var ranges = ParamsIO.Searchable;
 
 			var first = Sim.Evaluate(new[] { start, Baseline(start) }, scs, opt.Threads);
 			ChainDashParams best = start.Clone();
@@ -183,7 +185,7 @@ namespace ChainDash
 		private static void Log(StringBuilder log, int iter, float score, float best, ChainDashParams p)
 		{
 			log.Append(iter).Append(',').Append(score.ToString("0.00000")).Append(',').Append(best.ToString("0.00000"));
-			foreach (var (f, _) in ChainDashParams.Searchable)
+			foreach (var (f, _) in ParamsIO.Searchable)
 				log.Append(',').Append(((float)f.GetValue(p)).ToString("0.####"));
 			log.AppendLine();
 		}
@@ -191,7 +193,7 @@ namespace ChainDash
 		private static ChainDashParams RandomParams(Random rng, ChainDashParams template)
 		{
 			ChainDashParams p = template.Clone();
-			foreach (var (f, r) in ChainDashParams.Searchable)
+			foreach (var (f, r) in ParamsIO.Searchable)
 				Set(p, f, r, r.Min + (float)rng.NextDouble() * (r.Max - r.Min));
 			return p;
 		}
@@ -199,7 +201,7 @@ namespace ChainDash
 		private static ChainDashParams Mutate(ChainDashParams src, Random rng, float sigma)
 		{
 			ChainDashParams p = src.Clone();
-			var all = ChainDashParams.Searchable;
+			var all = ParamsIO.Searchable;
 			int n = 1 + rng.Next(3);
 			for (int i = 0; i < n; i++)
 			{
@@ -215,7 +217,7 @@ namespace ChainDash
 			return p;
 		}
 
-		private static void Set(ChainDashParams p, System.Reflection.FieldInfo f, ChainDashRangeAttribute r, float v)
+		private static void Set(ChainDashParams p, System.Reflection.FieldInfo f, ParamRange r, float v)
 		{
 			v = Utils.Cap(v, r.Min, r.Max);
 			if (r.Integer) v = MathF.Round(v);
@@ -342,7 +344,7 @@ namespace ChainDash
 			public string[] Only = Array.Empty<string>();
 			public int Iters = 2000, Seed = 1, Threads = Environment.ProcessorCount, Synthetic = 32, SyntheticSeed = 12345;
 			public float Explore = 0.25f;
-			public bool Save, TraceBaseline, Long, Moving, SyntheticGiven;
+			public bool Save, TraceBaseline, Long, Moving, Manual, SyntheticGiven;
 
 			public static Options Parse(string[] args)
 			{
@@ -381,6 +383,7 @@ namespace ChainDash
 							case "--baseline": o.TraceBaseline = true; break;
 							case "--long": o.Long = true; break;
 							case "--moving": o.Moving = true; break;
+							case "--manual": o.Manual = true; break;
 							case "--help": case "-h": Usage(); return null;
 							default: Console.WriteLine($"option inconnue : {args[i]}"); Usage(); return null;
 						}
@@ -418,6 +421,8 @@ Options :
   --moving           départs lancés générés : ChainDash/scenarios_moving.json (generate_moving.py ;
                      400-2250 uu/s, au sol, en atterrissage, en rebond, glissade, cible à ±40°),
                      sans départs synth en plus sauf --synthetic N
+  --manual           départs écrits à la main : ChainDash/scenarios_manuels.json, converti de
+                     state_setting_chaindash.py par ChainDash/manual_to_bench.py ; sans synth
   --threads N        défaut : nombre de cœurs
   --ctl-every N      le contrôleur ne tourne qu'un tick sur N, entrées tenues entre-temps (2 = bot à 60 Hz)
   --delay K          les entrées s'appliquent K ticks plus tard (latence du jeu ; défaut 0)

@@ -45,6 +45,14 @@ namespace ChainDash
 		/// <c>--long</c> (cibles repoussées jusqu'au supersonique, extend_scenarios.py) ou
 		/// scenarios_moving.json avec <c>--moving</c> (départs lancés, generate_moving.py).</summary>
 		public static string ScenarioFile = "scenarios.json";
+		/// <summary>Mode manuel (<c>--manual</c>) : GoToBot ne fait AUCUN state setting. C'est
+		/// state_setting_chaindash.py (racine du dépôt) qui place la voiture et écrit la cible dans
+		/// <see cref="ManualFile"/> ; GoToBot attend que la voiture soit à la pose annoncée, puis roule
+		/// vers la cible telle quelle et chronomètre.</summary>
+		public static bool Manual = false;
+		private const string ManualFile = "manual_target.json";
+		/// <summary>Temps limite d'une course manuelle (pas de temps de référence).</summary>
+		private const float ManualTimeout = 6f;
 
 		private const float ApplyTimeout = 1.0f;
 		private const int MaxApplyAttempts = 3;
@@ -52,7 +60,7 @@ namespace ChainDash
 		private const float BallRestZ = 93.15f;
 		private const float CarRestZ = 17.01f;
 
-		private enum Phase { Load, WaitRound, Send, WaitApply, Settle, Running, Cooldown, Done }
+		private enum Phase { Load, WaitRound, Send, WaitApply, Settle, Running, Cooldown, Done, WaitManual }
 
 		private readonly GoToBot _bot;
 		private Phase _phase = Phase.Load;
@@ -75,6 +83,9 @@ namespace ChainDash
 		/// <summary>Trace tick par tick du scénario en cours (mode chaindash), écrite à la fin.</summary>
 		private readonly List<string> _trace = new List<string>();
 		private string _traceDir;
+		private string _manualPath;
+		private long _manualSeq = -1;
+		private DateTime _manualStamp;
 
 		public ScenarioRunner(GoToBot bot)
 		{
@@ -102,6 +113,10 @@ namespace ChainDash
 				case Phase.Done:
 					_bot.Target = null;
 					break;
+				case Phase.WaitManual:
+					_bot.Target = null;
+					PollManual();
+					break;
 			}
 		}
 
@@ -109,12 +124,18 @@ namespace ChainDash
 
 		private void Load()
 		{
-			string dir = FindChainDashDir();
+			string dir = ParamsIO.FindChainDashDir();
 			if (dir == null)
 			{
 				Console.WriteLine("[GOTO] ChainDash/scenarios.json introuvable (cherché au-dessus de "
 					+ AppContext.BaseDirectory + "). Lancer ChainDash/extract_scenarios.py. Le bot reste immobile.");
 				_phase = Phase.Done;
+				return;
+			}
+
+			if (Manual)
+			{
+				LoadManual(dir);
 				return;
 			}
 
@@ -149,20 +170,78 @@ namespace ChainDash
 			_phase = Phase.WaitRound;
 		}
 
-		private static string FindChainDashDir()
+		// ---------------------------------------------------------------- mode manuel
+
+		private void LoadManual(string dir)
 		{
-			foreach (string root in new[] { AppContext.BaseDirectory, Environment.CurrentDirectory })
-			{
-				DirectoryInfo d = new DirectoryInfo(root);
-				for (int i = 0; i < 8 && d != null; i++, d = d.Parent)
-				{
-					string candidate = Path.Combine(d.FullName, "ChainDash");
-					if (File.Exists(Path.Combine(candidate, "scenarios.json")))
-						return candidate;
-				}
-			}
-			return null;
+			_manualPath = Path.Combine(dir, ManualFile);
+			// Une cible laissée par une session précédente ne doit pas lancer de course au démarrage.
+			if (File.Exists(_manualPath))
+				_manualStamp = File.GetLastWriteTimeUtc(_manualPath);
+
+			string resultsDir = Path.Combine(dir, "results");
+			Directory.CreateDirectory(resultsDir);
+			string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+			_resultsPath = Path.Combine(resultsDir, $"goto_{(GoToBot.UseChainDash ? "chaindash_" : "")}manuel_{stamp}.csv");
+			if (GoToBot.UseChainDash)
+				_traceDir = Path.Combine(resultsDir, $"trace_manuel_{stamp}");
+			File.WriteAllText(_resultsPath, Result.CsvHeader + Environment.NewLine);
+
+			Console.WriteLine($"[GOTO] mode MANUEL, mode={(GoToBot.UseChainDash ? "chaindash" : "drive")} : aucun state setting "
+				+ $"ici. Lancer state_setting_chaindash.py et choisir un départ. Résultats -> {_resultsPath}");
+			_phase = Phase.WaitManual;
 		}
+
+		/// <summary>Regarde si state_setting_chaindash.py a annoncé un nouveau départ.</summary>
+		private void PollManual()
+		{
+			if (!File.Exists(_manualPath)) return;
+			DateTime stamp = File.GetLastWriteTimeUtc(_manualPath);
+			if (stamp == _manualStamp) return;
+
+			Scenario sc;
+			long seq;
+			try
+			{
+				using JsonDocument doc = JsonDocument.Parse(File.ReadAllText(_manualPath));
+				JsonElement e = doc.RootElement;
+				seq = e.GetProperty("seq").GetInt64();
+				sc = new Scenario
+				{
+					Id = e.GetProperty("name").GetString(),
+					Category = "manuel",
+					StartLocation = V(e.GetProperty("location")),
+					StartVelocity = V(e.GetProperty("velocity")),
+					StartRotation = V(e.GetProperty("rotation")),
+					StartBoost = e.GetProperty("boost").GetSingle(),
+					Target = V(e.GetProperty("target")),
+					RefTime = float.NaN, // pas de référence : colonnes titan_* à NaN dans le CSV
+				};
+			}
+			catch (Exception ex) when (ex is IOException || ex is JsonException || ex is KeyNotFoundException
+				|| ex is InvalidOperationException || ex is FormatException)
+			{
+				return; // fichier en cours d'écriture : on relira au tick suivant
+			}
+			_manualStamp = stamp;
+			if (seq == _manualSeq) return;
+			_manualSeq = seq;
+
+			sc.ComputeChord();
+			sc.Distance = sc.Length;
+			sc.V0 = sc.StartVelocity.Flatten().Length();
+			float bearing = MathF.Atan2(sc.Direction.y, sc.Direction.x) - sc.StartRotation.y;
+			sc.AngleToTarget = MathF.Atan2(MathF.Sin(bearing), MathF.Cos(bearing)) * 180f / MathF.PI;
+
+			_scenarios = new List<Scenario> { sc };
+			_index = 0;
+			_attempts = 0;
+			_sentTime = Game.Time;
+			_bot.Target = null;
+			_phase = Phase.WaitApply;
+		}
+
+		private static Vec3 V(JsonElement a) => new Vec3(a[0].GetSingle(), a[1].GetSingle(), a[2].GetSingle());
 
 		// ---------------------------------------------------------------- placement
 
@@ -264,7 +343,7 @@ namespace ChainDash
 			_phase = Phase.Running;
 			_trace.Clear();
 			if (GoToBot.UseChainDash)
-				RedUtils.ChainDash.TraceSink = line => _trace.Add(line);
+				GoToBot.TraceSink = line => _trace.Add(line);
 		}
 
 		private void WaitApply()
@@ -278,7 +357,8 @@ namespace ChainDash
 			bool atStart = me.Location.Dist(sc.StartLocation) < 40f + v0 * 0.05f
 				&& (me.Velocity - sc.StartVelocity).Length() < 250f;
 
-			if (atStart && StartsOnGround(sc))
+			// Mode manuel : pas d'attente au sol, la cible part telle qu'écrite dans le script.
+			if (atStart && StartsOnGround(sc) && !Manual)
 			{
 				// Après le state setting, la voiture rebondit encore 20-25 ticks : on la laisse se poser
 				// (sur son élan, sans commande) avant de démarrer, comme sur un vrai coup d'envoi.
@@ -306,13 +386,19 @@ namespace ChainDash
 				_phase = Phase.Running;
 				_trace.Clear();
 				if (GoToBot.UseChainDash)
-					RedUtils.ChainDash.TraceSink = line => _trace.Add(line);
+					GoToBot.TraceSink = line => _trace.Add(line);
 				return;
 			}
 
 			if (now - _sentTime > ApplyTimeout)
 			{
-				if (++_attempts >= MaxApplyAttempts)
+				if (Manual)
+				{
+					Console.WriteLine($"[GOTO] {sc.Id} : la voiture n'a pas été vue à la pose annoncée (state setting "
+						+ "pas appliqué, ou index de voiture différent dans le script ?). En attente du départ suivant.");
+					_phase = Phase.WaitManual;
+				}
+				else if (++_attempts >= MaxApplyAttempts)
 				{
 					Console.WriteLine($"[GOTO] {sc.Id} : state setting jamais appliqué ({_attempts} essais) — le state "
 						+ "setting est-il activé dans le match ? Scénario sauté.");
@@ -351,7 +437,7 @@ namespace ChainDash
 			}
 
 			float elapsed = now - _t0;
-			if (elapsed > MathF.Max(sc.RefTime * 3f, sc.RefTime + 2f))
+			if (elapsed > (Manual ? ManualTimeout : MathF.Max(sc.RefTime * 3f, sc.RefTime + 2f)))
 			{
 				Finish(false, elapsed, sc.Lateral(loc), me.Velocity.FlatLen());
 				return;
@@ -382,15 +468,15 @@ namespace ChainDash
 				ApplyLatency = _applyLatency,
 			};
 			_results.Add(r);
-			Console.WriteLine(r.ConsoleLine());
-			RedUtils.ChainDash.TraceSink = null;
+			Console.WriteLine(Manual ? r.ManualLine() : r.ConsoleLine());
+			GoToBot.TraceSink = null;
 			if (_trace.Count > 0 && _traceDir != null)
 			{
 				try
 				{
 					Directory.CreateDirectory(_traceDir);
 					File.WriteAllLines(Path.Combine(_traceDir, $"trace_{sc.Id}_run{_repeat + 1}.csv"),
-						new[] { RedUtils.ChainDash.TraceHeader }.Concat(_trace));
+						new[] { GoToBot.TraceHeader }.Concat(_trace));
 				}
 				catch (IOException ex) { Console.WriteLine($"[GOTO] écriture trace impossible : {ex.Message}"); }
 				_trace.Clear();
@@ -405,6 +491,12 @@ namespace ChainDash
 
 		private void Next()
 		{
+			if (Manual)
+			{
+				_repeat++; // numéro de course : les traces ne s'écrasent pas si on rejoue le même départ
+				_phase = Phase.WaitManual;
+				return;
+			}
 			_attempts = 0;
 			_index++;
 			if (_index >= _scenarios.Count)
@@ -482,6 +574,14 @@ namespace ChainDash
 					+ $"lat={Lateral:+0;-0} latMax={MaxLateral:0} vArr={Speed:0} (titan {Sc.RefSpeedAtTarget:0}) "
 					+ $"boost={BoostUsed} (titan {Sc.RefBoostUsed:0}) sauts={Jumps} dashes={Dashes} (titan {Sc.RefDashes}) | "
 					+ $"idéal noB={F(Sc.IdealNoBoost)} B={F(Sc.IdealBoost)}";
+			}
+
+			public string ManualLine()
+			{
+				string status = Arrived ? "" : "  TIMEOUT";
+				return $"[GOTO] {Sc.Id} (course {Run}) dist={Sc.Distance:0} v0={Sc.V0:0} angle={Sc.AngleToTarget:+0;-0}° | "
+					+ $"temps={F(Time)}s{status} | lat={Lateral:+0;-0} latMax={MaxLateral:0} vArr={Speed:0} "
+					+ $"boost={BoostUsed} sauts={Jumps} dashes={Dashes}";
 			}
 		}
 	}

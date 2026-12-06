@@ -2,11 +2,11 @@
 
   <!--
     GoToBot : bot à fonction unique — on lui donne une position, il roule jusqu'à elle.
-    Sert de banc de référence pour les chaindashes (ChainDash/README.md) : il rejoue par state
+    Sert de banc de référence pour les chaindashes (../ChainDash/README.md) : il rejoue par state
     setting les départs extraits des replays de Titan et chronomètre l'arrivée sur la même cible.
 
     Hors de Bot.sln volontairement : une erreur ici ne casse pas le build du bot principal.
-      dotnet build GoToBot/GoToBot.csproj
+      dotnet build tests/chaindashes/GoToBot/GoToBot.csproj
   -->
 
   <PropertyGroup>
@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\RedUtils\RedUtils.csproj" />
+    <ProjectReference Include="..\..\..\RedUtils\RedUtils.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,6 @@
 # Rejoue dans RocketGPU l'état + les entrées de Titan (replay 30 Hz -> 4 ticks à 120 Hz par frame).
 import sys, os, math, json, ctypes as C
-ROOT = r"c:/Users/Romain/Documents/Codes/RLBot/hardcodBot/RedUtils"
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # tests/chaindashes
 sys.path.insert(0, os.path.join(ROOT, "ChainDash"))
 import extract_scenarios as E
 from rglab import Sim, ctl, angles, mat, V, Car, L

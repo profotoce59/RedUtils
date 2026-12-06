@@ -1,3 +1,5 @@
+using System;
+using System.Globalization;
 using RedUtils;
 using RedUtils.Math;
 using RLGameState = RLBotDotNet.GameState.GameState;
@@ -12,8 +14,8 @@ namespace ChainDash
 	/// <item><b>Drive</b> (défaut) : la conduite de RedUtils, avec ses dodges, speedflips et
 	/// wavedashes automatiques. C'est la référence « ce que sait faire notre bot aujourd'hui ».</item>
 	/// <item><b>ChainDash</b> (argument <c>--chaindash</c>) : l'action <see cref="RedUtils.ChainDash"/>,
-	/// avec les réglages de <c>ChainDash/params.json</c>, ceux que le banc hors jeu
-	/// (ChainDashBench) a retenus.</item>
+	/// avec les réglages de <c>tests/chaindashes/ChainDash/params.json</c> s'il existe, sinon les
+	/// défauts du code (<see cref="ParamsIO.LoadDefault"/>).</item>
 	/// </list>
 	///
 	/// <para>Le pilotage des cas de test (state setting, chrono, journal) est dans
@@ -64,7 +66,7 @@ namespace ChainDash
 			Vec3 target = Target.Value;
 			if (UseChainDash)
 			{
-				_params ??= ChainDashParams.LoadDefault();
+				_params ??= ParamsIO.LoadDefault();
 				if (!(Action is RedUtils.ChainDash cd) || cd.Target.Dist(target) > 1f)
 					Action = new RedUtils.ChainDash(target, _params);
 			}
@@ -72,6 +74,40 @@ namespace ChainDash
 			{
 				Action = new Drive(Me, target, Car.MaxSpeed, allowDodges: true, wasteBoost: UseBoost);
 			}
+		}
+
+		/// <summary>Trace tick par tick du ChainDash en cours : une ligne CSV par tick, colonnes
+		/// <see cref="TraceHeader"/> (mêmes noms que la trace du banc, plus <c>dt</c>). Null : rien.</summary>
+		public static Action<string> TraceSink;
+
+		public const string TraceHeader =
+			"tick,t,phase,x,y,z,speed,vz,pitch_deg,roll_deg,grounded,has_jumped,has_flipped,is_flipping,"
+			+ "progress,lateral,in_throttle,in_steer,in_pitch,in_yaw,in_roll,in_jump,in_boost,dashes,chained,in_hb,dt";
+
+		private int _traceTick;
+		private float _traceLastTime = -1f;
+
+		/// <summary>Après l'action : les entrées du tick sont dans <c>Controller</c>, on les trace.</summary>
+		protected override void AfterAction()
+		{
+			if (TraceSink == null || !(Action is RedUtils.ChainDash cd))
+				return;
+			float now = Game.Time;
+			float dt = _traceLastTime < 0f || now <= _traceLastTime ? 1f / 120f : now - _traceLastTime;
+			_traceLastTime = now;
+			Car car = Me;
+			var c = Controller;
+			static string F(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+			float pitch = MathF.Asin(Utils.Cap(car.Forward.z, -1f, 1f)) * 180f / MathF.PI;
+			float roll = MathF.Atan2(-car.Right.z, car.Up.z) * 180f / MathF.PI;
+			// has_flipped : HasDoubleJumped du paquet (RLBot ne donne pas « dodge utilisé ») ; is_flipping inconnu.
+			TraceSink(string.Join(",",
+				_traceTick++, F(now), cd.Controller.State, F(car.Location.x), F(car.Location.y), F(car.Location.z),
+				F(car.Velocity.FlatLen()), F(car.Velocity.z), F(pitch), F(roll),
+				car.IsGrounded ? 1 : 0, car.HasJumped ? 1 : 0, car.HasDoubleJumped ? 1 : 0, "",
+				"", "",
+				F(c.Throttle), F(c.Steer), F(c.Pitch), F(c.Yaw), F(c.Roll), c.Jump ? 1 : 0, c.Boost ? 1 : 0,
+				cd.Controller.Dashes, cd.Controller.ChainedDashes, c.Handbrake ? 1 : 0, F(dt)));
 		}
 
 		/// <summary>SetGameState est protégé dans RLBotDotNet.Bot : on l'expose au runner.</summary>

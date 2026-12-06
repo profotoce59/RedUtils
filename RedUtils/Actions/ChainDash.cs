@@ -1,41 +1,17 @@
 using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Text;
-using System.Text.Json;
 using RedUtils.Math;
 using RLBotDotNet;
 
 namespace RedUtils
 {
 	/// <summary>
-	/// Plage de recherche d'un réglage de <see cref="ChainDashParams"/>, lue par le banc
-	/// (ChainDashBench). <c>Integer</c> : la valeur est arrondie (ticks, booléens 0/1).
-	/// </summary>
-	[AttributeUsage(AttributeTargets.Field)]
-	public sealed class ChainDashRangeAttribute : Attribute
-	{
-		public readonly float Min, Max;
-		public readonly bool Integer;
-		public ChainDashRangeAttribute(float min, float max, bool integer = false)
-		{
-			Min = min; Max = max; Integer = integer;
-		}
-	}
-
-	/// <summary>
-	/// Réglages du chaindash. Une seule source de vérité : le banc hors jeu (ChainDashBench) les
-	/// cherche, les écrit dans <c>ChainDash/params.json</c>, et le bot en jeu relit ce fichier.
+	/// Réglages du chaindash. Les défauts du code sont ceux retenus par les tests
+	/// (<c>tests/chaindashes</c> : banc RocketGPU hors jeu et GoToBot en jeu, journal dans
+	/// <c>tests/chaindashes/ChainDash/JOURNAL.md</c>). Un bot peut s'en servir tels quels
+	/// (<c>new ChainDash(cible)</c>) ou passer les siens.
 	///
 	/// <para>Les durées sont en <b>ticks à 120 Hz</b> (converties en secondes par le contrôleur, qui
-	/// marche donc aussi à 60 Hz). Les angles en degrés. Les booléens sont des 0/1 pour que la
-	/// recherche les traite comme les autres.</para>
-	///
-	/// <para>Ajouter un réglage : un champ public + <see cref="ChainDashRangeAttribute"/>. Le banc le
-	/// cherche automatiquement, les anciens params.json restent lisibles (défaut du code).</para>
+	/// marche donc aussi à 60 Hz). Les angles en degrés. Les booléens sont des 0/1.</para>
 	/// </summary>
 	public sealed class ChainDashParams
 	{
@@ -46,261 +22,233 @@ namespace RedUtils
 		/// <summary>Le saut d'entrée attend que la voiture soit posée : |vz| sous ce seuil (uu/s). En jeu,
 		/// juste après un state setting, elle rebondit encore (vz +2 à +3) : sauter tout de suite la met
 		/// 1 uu plus haut au contact et le dodge n'est pas rendu (l'entrée est au seuil).</summary>
-		[ChainDashRange(0.5f, 20)] public float EntrySettleVz = 1;
+		public float EntrySettleVz = 1;
 		/// <summary>… pendant au moins ce nombre de ticks d'affilée. 8 ticks : pire (43 enchaînés au lieu de
 		/// 55 sur les coups d'envoi), la voiture accélère pendant l'attente et l'entrée n'est plus celle de
 		/// Titan. 1 par défaut.</summary>
-		[ChainDashRange(1, 30, true)] public float EntrySettleTicks = 1;
+		public float EntrySettleTicks = 1;
 		/// <summary>Écart de cap max (deg) entre le nez et la cible pour lancer une chaîne.</summary>
-		[ChainDashRange(5, 45)] public float StartMaxAngleDeg = 15;
+		public float StartMaxAngleDeg = 15;
 		/// <summary>Au-dessus de cette vitesse, on ne dashe plus. Titan continue à 2300 : 2400 = jamais
 		/// (consigne de Romain : enchaîner d'abord, la vitesse importe peu).</summary>
-		[ChainDashRange(2000, 2400)] public float StopSpeed = 2400;
+		public float StopSpeed = 2400;
 		/// <summary>Distance restante (uu) sous laquelle on ne lance plus de dash.</summary>
-		[ChainDashRange(0, 600)] public float MinDistance = 30;
+		public float MinDistance = 30;
 
 		/// <summary>Latence d'entrée attendue (ticks) entre la décision et son application en jeu, en plus
 		/// du tick normal. Le contrôleur décide sur l'état extrapolé d'autant (roulis, nez), lit la courbe
 		/// de Titan d'autant en avance et avance d'autant le dodge d'entrée. 0 par défaut : à 120 Hz (jeu à
 		/// 120 FPS), la trace en jeu colle au banc sans latence ; le « 1 tick » mesuré avant venait d'un
 		/// jeu limité à 60 FPS (bot à 60 Hz).</summary>
-		[ChainDashRange(0, 3, true)] public float LatencyTicks = 0;
+		public float LatencyTicks = 0;
 
 		// --- Entrée (départ arrêté) : la séquence de Titan, replay 2875 ---
 		/// <summary>Durée d'appui du saut d'entrée : un tout petit saut (Titan : une frame).</summary>
-		[ChainDashRange(1, 6, true)] public float EntryJumpTicks = 2;
+		public float EntryJumpTicks = 2;
 		/// <summary>Délai minimal (ticks) entre le début du saut et le dodge d'entrée. Titan : ≈ 0,625 s,
 		/// soit 75 ticks (dodge tard dans la frame 0,60-0,63 du replay 2875).</summary>
-		[ChainDashRange(2, 90, true)] public float EntryDodgeTicks = 75;
+		public float EntryDodgeTicks = 75;
 		/// <summary>Sans suivi de courbe (départ lancé) : délai minimal et hauteur du dodge d'entrée.</summary>
-		[ChainDashRange(2, 90, true)] public float EntryFixedDodgeTicks = 12;
-		[ChainDashRange(50, 70)] public float EntryFixedDodgeZ = 54;
+		public float EntryFixedDodgeTicks = 12;
+		public float EntryFixedDodgeZ = 54;
 		/// <summary>Dodge d'entrée en descente seulement (un dodge en montée fait planer). Pas cherché.</summary>
 		public float EntryWaitFall = 1;
 		/// <summary>Hauteur (centre) sous laquelle part le dodge d'entrée. Titan : z ≈ 64 à vz ≈ −200. Avec
 		/// le suivi de courbe, c'est l'instant (<see cref="EntryDodgeTicks"/>) qui décide ; ceci n'est
 		/// qu'un garde-fou.</summary>
-		[ChainDashRange(50, 75)] public float EntryDodgeZ = 72;
+		public float EntryDodgeZ = 72;
 		/// <summary>Montée : nez visé (Titan pique jusqu'à −22° au sommet).</summary>
-		[ChainDashRange(-30, -10)] public float EntryUpPitchDeg = -22;
+		public float EntryUpPitchDeg = -22;
 		/// <summary>Montée : roulis visé, du côté OPPOSÉ au dodge d'entrée (Titan : bascule à droite,
 		/// +19° au sommet). Consigne : le PD d'attitude n'atteint que ≈ 85 % de la cible.</summary>
-		[ChainDashRange(10, 35)] public float EntryUpRollDeg = 22;
+		public float EntryUpRollDeg = 22;
 		/// <summary>Boost d'entrée seulement quand vz passe sous cette valeur (Titan : pas de boost à la
 		/// montée, boost de t ≈ 0,33 s — vz ≈ +90 — jusqu'au dodge : ≈ 9-10 de boost).</summary>
-		[ChainDashRange(-100, 250)] public float EntryBoostVz = 100;
+		public float EntryBoostVz = 100;
 		/// <summary>Relance d'une chaîne cassée à haute vitesse : au-dessus de cette vitesse (uu/s), l'entrée
 		/// garde throttle et boost pendant toute la montée (à l'arrêt, Titan ne pousse qu'au sommet ; lancé
 		/// à 1500, monter 40 ticks sans rien pousser coûte plus que le dash ne rapporte). 9999 = jamais.
 		/// 1500 (5 déc. 2026) : supersonique 13/13 coups d'envoi sur les tests longs.</summary>
-		[ChainDashRange(500, 2300)] public float EntryPushSpeed = 1500;
+		public float EntryPushSpeed = 1500;
 		/// <summary>Pas de nouvelle entrée (grand saut) au-dessus de cette vitesse : au sol, throttle seul
 		/// tient 2300 ; le saut n'apporte rien et fait décoller. Les dashes d'une chaîne en cours ne sont
 		/// pas concernés (<see cref="StopSpeed"/>). 9999 = jamais.</summary>
-		[ChainDashRange(2000, 2400)] public float EntryMaxSpeed = 2200;
+		public float EntryMaxSpeed = 2200;
 		/// <summary>Descente : nez visé au dodge (Titan : remonte de −22° à −10°).</summary>
-		[ChainDashRange(-20, 0)] public float EntryPitchDeg = -10;
+		public float EntryPitchDeg = -10;
 		/// <summary>Descente : roulis visé (air roll), du côté opposé au dodge (Titan : +31° au dodge).
 		/// Consigne : 40 donne ≈ 34° réels. Sous ≈ 30° réels, la voiture ne retouche pas par les roues
 		/// (RocketGPU, l'entrée est au seuil).</summary>
-		[ChainDashRange(25, 40)] public float EntryRollDeg = 32;
+		public float EntryRollDeg = 32;
 		/// <summary>PD d'attitude de l'entrée (nez et roulis) : écart (deg) qui donne le stick plein. Le
 		/// PD d'AimAt est trop mou (nez −14° et roulis 29° au dodge pour des cibles −10° et 40°) ; Titan
 		/// arrive au dodge à −10° / +31° en relevant le nez à +115 °/s.</summary>
-		[ChainDashRange(2, 20)] public float EntryAttSpanDeg = 10;
+		public float EntryAttSpanDeg = 10;
 		/// <summary>Amortissement du PD d'entrée (s) : stick = (écart − vitesse × Kd) / span.</summary>
-		[ChainDashRange(0, 0.3f)] public float EntryAttKd = 0.08f;
+		public float EntryAttKd = 0.08f;
 		/// <summary>1 : pendant l'entrée, le nez et le roulis suivent la courbe de Titan (replay 2875,
 		/// <see cref="ChainDashController.TitanEntryPitch"/>) instant par instant, vitesses comprises, au
 		/// lieu des deux consignes fixes montée / descente. But : arriver au dodge dans l'état de Titan
 		/// (nez −10° en remontée, roulis +31° en hausse), celui depuis lequel RocketGPU reproduit ses 7
 		/// dodges.</summary>
-		[ChainDashRange(0, 1, true)] public float EntryTrack = 1;
+		public float EntryTrack = 1;
 		/// <summary>Le suivi de courbe ne s'applique que si la vitesse au saut est sous ce seuil (uu/s) :
 		/// la courbe vient d'un départ arrêté (Titan à 13 uu/s). Au-dessus : consignes fixes.</summary>
-		[ChainDashRange(0, 2300)] public float EntryTrackMaxSpeed = 0;
+		public float EntryTrackMaxSpeed = 0;
 		/// <summary>Suivi de courbe : écart (deg) qui donne le stick plein.</summary>
-		[ChainDashRange(1, 15)] public float EntryTrackSpanDeg = 3;
+		public float EntryTrackSpanDeg = 3;
 		/// <summary>Suivi de courbe : poids de l'écart de vitesse (s).</summary>
-		[ChainDashRange(0, 0.3f)] public float EntryTrackKd = 0.15f;
+		public float EntryTrackKd = 0.15f;
 		/// <summary>Côté du dodge d'entrée quand la cible est dans l'axe : −1 gauche (Titan). Pas cherché.</summary>
 		public float EntrySide = -1;
 		/// <summary>Stick de tangage (cancel) tenu après le dodge d'entrée jusqu'au contact. Plein (1) :
 		/// la voiture se pose à z ≈ 29, nez −10°, roulis −21°, dodge rendu (comme Titan).</summary>
-		[ChainDashRange(0.6f, 1)] public float EntryCancel = 0.8f;
+		public float EntryCancel = 0.8f;
 
 		// --- Chaîne : redash dès que la voiture quitte le sol après un contact ---
 		/// <summary>Ticks en l'air, après le contact qui a rendu le dodge, avant de redasher (Titan : 0
 		/// la plupart du temps).</summary>
-		[ChainDashRange(0, 8, true)] public float ReDashDelayTicks = 0;
+		public float ReDashDelayTicks = 0;
 		/// <summary>Stick de dodge diagonal sous <see cref="FastSpeed"/> (0 = avant, 90 = côté).</summary>
-		[ChainDashRange(30, 60)] public float DodgeAngleDeg = 45;
+		public float DodgeAngleDeg = 45;
 		/// <summary>Stick de dodge au-dessus de <see cref="FastSpeed"/> : plus latéral, moins de couple de
 		/// tangage. Près de 2300 la composante avant ne rapporte plus et fait piquer le nez, la voiture
 		/// décolle (RocketGPU : 4 dashes à 45° partout, 7 avec 75° au-dessus de 1500). Titan dodge
 		/// purement latéral par moments à haute vitesse.</summary>
-		[ChainDashRange(45, 90)] public float DodgeAngleFastDeg = 65;
+		public float DodgeAngleFastDeg = 65;
 		/// <summary>Vitesse (uu/s) au-dessus de laquelle on passe à <see cref="DodgeAngleFastDeg"/>.</summary>
-		[ChainDashRange(1200, 2200)] public float FastSpeed = 1500;
+		public float FastSpeed = 1500;
 		/// <summary>Stick de dodge au supersonique (au-dessus de <see cref="SupersonicDashSpeed"/>). Titan,
 		/// une fois à 2300, continue la chaîne en dashes purement latéraux (85-105°, replays 2875 et 669) :
 		/// la composante avant ne rapporte plus rien et fait pivoter la voiture (65° à 2297 : lacet de
 		/// 70°, puis glissade 2300 → 1500 sur 1620 long).</summary>
-		[ChainDashRange(65, 100)] public float DodgeAngleSupersonicDeg = 90;
+		public float DodgeAngleSupersonicDeg = 90;
 		/// <summary>Vitesse (uu/s) au-dessus de laquelle on passe à <see cref="DodgeAngleSupersonicDeg"/>.
 		/// 9999 = jamais.</summary>
-		[ChainDashRange(2000, 2300)] public float SupersonicDashSpeed = 2150;
+		public float SupersonicDashSpeed = 2150;
 		/// <summary>Côté du redash : si |roulis| ≥ ce seuil (deg), côté OPPOSÉ à la pente (l'arrière du
 		/// côté bas a touché) ; sinon <see cref="SideRateDps"/>.</summary>
-		[ChainDashRange(3, 20)] public float SideTiltDeg = 8;
+		public float SideTiltDeg = 8;
 		/// <summary>Si la voiture est à peu près à plat mais roule à plus de ce seuil (deg/s), on dodge
 		/// dans le sens où elle roule (Titan amplifie le balancement) ; sinon on alterne.</summary>
-		[ChainDashRange(20, 200)] public float SideRateDps = 60;
+		public float SideRateDps = 60;
 		/// <summary>Angle du stick de dash quand la voiture est presque à plat (|roulis| &lt;
 		/// <see cref="SideTiltDeg"/>). Banc fidèle (4489, 120) : un dash diagonal depuis le plat fait
 		/// piquer le nez à −15°, la voiture rebondit sur l'avant et s'envole. Titan dashe parfois
 		/// purement de côté (90°), sans couple de tangage.</summary>
-		[ChainDashRange(45, 90)] public float DodgeAngleFlatDeg = 90;
+		public float DodgeAngleFlatDeg = 90;
 		/// <summary>Le dash latéral « à plat » (<see cref="DodgeAngleFlatDeg"/>) ne s'applique que sous ce
 		/// roulis (deg)… Le 3e dash de chaque coup d'envoi part à 3-6° : en latéral il n'apporte que
 		/// +120-150 uu/s, Titan le fait en diagonale (+450-500).</summary>
-		[ChainDashRange(0, 15)] public float FlatAngleTiltDeg = 8;
+		public float FlatAngleTiltDeg = 8;
 		/// <summary>… et seulement si la voiture roule moins vite que ceci (deg/s). Titan dashe en
 		/// diagonale à plat quand elle roule vite (2875, 0,93 s : +309 °/s). 10000 = sans condition.</summary>
-		[ChainDashRange(0, 10000)] public float FlatAngleMaxRateDps = 10000;
+		public float FlatAngleMaxRateDps = 10000;
 		/// <summary>1 : dash « à plat » en diagonale comme Titan. Décollée presque à plat (|roulis| &lt;
 		/// <see cref="FlatAngleTiltDeg"/>), la voiture attend d'avoir commencé à basculer du côté du dash
 		/// (<see cref="FlatDashMinRollDeg"/>) avec le nez remonté (<see cref="FlatDashMinNoseDeg"/>), puis dashe
 		/// en diagonale. Rejoué depuis l'état réel du bot (6 coups d'envoi) : le premier tick qui remplit ces
 		/// deux conditions réussit toujours ; dasher dès le décollage fait piquer le nez et décoller.
 		/// 0 : dash latéral immédiat (<see cref="DodgeAngleFlatDeg"/>).</summary>
-		[ChainDashRange(0, 1, true)] public float FlatDiagonal = 1;
+		public float FlatDiagonal = 1;
 		/// <summary>Roulis minimal (deg) du côté du dash avant le dash diagonal à plat.</summary>
-		[ChainDashRange(-2, 6)] public float FlatDashMinRollDeg = 0.5f;
+		public float FlatDashMinRollDeg = 0.5f;
 		/// <summary>Nez minimal (deg) avant le dash diagonal à plat (−12 : au-dessous, il pique et décolle).</summary>
-		[ChainDashRange(-16, -8)] public float FlatDashMinNoseDeg = -11.5f;
+		public float FlatDashMinNoseDeg = -11.5f;
 		/// <summary>Attente maximale (ticks) ; au-delà, dash latéral (<see cref="DodgeAngleFlatDeg"/>).</summary>
-		[ChainDashRange(2, 20, true)] public float FlatWaitTicks = 10;
+		public float FlatWaitTicks = 10;
 		/// <summary>À plat : 0 = dash dans le sens où la voiture roule (amplifie le balancement), 1 = à
 		/// contre-sens (le freine).</summary>
-		[ChainDashRange(0, 1, true)] public float FlatCounterRoll = 0;
+		public float FlatCounterRoll = 0;
 		/// <summary>Steer du côté du dernier dash pendant ce nombre de ticks après lui (Titan : steer à fond
 		/// du côté du dash pendant ≈ 1 frame de replay, ses roues avant restent au sol). 0 = steer vers
 		/// la cible. 8 → 3 (5 déc. 2026, tests longs) : à 8, le braquage chevauche le contact suivant et la
 		/// voiture s'écrase au lieu de rebasculer ; 697 → 802 dashes enchaînés sur 8 conditions de banc.</summary>
-		[ChainDashRange(0, 12, true)] public float SteerWithDashTicks = 3;
+		public float SteerWithDashTicks = 3;
 		/// <summary>Au-delà de cet écart de cap (deg), on dodge du côté de la cible (correction de cap).</summary>
-		[ChainDashRange(5, 45)] public float AltMaxErrDeg = 20;
+		public float AltMaxErrDeg = 20;
 		/// <summary>Ticks de cancel plein (stick de tangage à +1) après chaque micro-dash.</summary>
-		[ChainDashRange(0, 8, true)] public float ChainCancelTicks = 2;
+		public float ChainCancelTicks = 2;
 		/// <summary>Ensuite, nez visé : stick = clamp((DashPitchDeg − nez) / ChainPitchSpanDeg, −1, 1).
 		/// Pendant le flip il ne fait que doser le cancel ; roues en l'air, c'est du contrôle aérien.
 		/// Titan : nez ≈ −10° pendant toute la chaîne.</summary>
-		[ChainDashRange(-16, -4)] public float DashPitchDeg = -8;
+		public float DashPitchDeg = -8;
 		/// <summary>Écart de nez (deg) qui donne le stick plein.</summary>
-		[ChainDashRange(0.5f, 10)] public float ChainPitchSpanDeg = 2;
+		public float ChainPitchSpanDeg = 2;
 		/// <summary>Powerslide tenu pendant ce nombre de ticks à partir de chaque dodge (Titan : à
 		/// presque chaque dodge / contact, pas en continu ; en continu, ça casse la chaîne). Banc RocketGPU
 		/// (5 déc. 2026) : 4 ticks → 53 dashes enchaînés au total, 0 → 60 ; laissé à 0 par défaut, à
 		/// réessayer en jeu.</summary>
-		[ChainDashRange(0, 8, true)] public float HandbrakeTicks = 0;
+		public float HandbrakeTicks = 0;
 		/// <summary>1 : powerslide aussi tant que la voiture compte « au sol » pendant la chaîne (Romain :
 		/// « il fait powerslide quand il touche le sol »). Banc RocketGPU : pas mieux que sans ; 0 par
 		/// défaut, à réessayer en jeu.</summary>
-		[ChainDashRange(0, 1, true)] public float HandbrakeOnGround = 0;
+		public float HandbrakeOnGround = 0;
 		/// <summary>Ticks au sol (atterrissage à plat) après lesquels la chaîne est cassée : on relance
 		/// par l'entrée.</summary>
-		[ChainDashRange(1, 40, true)] public float GroundReDashTicks = 20;
+		public float GroundReDashTicks = 20;
+
+		// --- Adaptatif : juste ce qu'il faut de dashes pour passer supersonique (Romain, 5 déc. 2026) ---
+		/// <summary>Croisière : dès que la vitesse au sol atteint ce seuil (uu/s), plus de dash ; la voiture
+		/// se pose et roule au throttle, sans boost (au sol, le throttle tient la vitesse au-dessus de 1410).
+		/// Un seul dash suffit à un départ rapide : on n'en fait qu'un. 9999 = jamais (chaîne continue,
+		/// comme Titan à 2300).</summary>
+		public float CruiseSpeed = 2200;
+		/// <summary>En croisière, pas de nouvelle entrée tant que la vitesse reste au-dessus de ce seuil
+		/// (RL garde le statut supersonique jusqu'à 2100).</summary>
+		public float CruiseReEntrySpeed = 2100;
+		/// <summary>Powerslide pendant ce nombre de ticks à l'atterrissage du dernier dash (passage en
+		/// croisière) : la voiture se pose penchée et en biais, le powerslide évite de perdre de la vitesse
+		/// en frottement latéral. 0 = rien. Banc (5 déc. 2026) : 8 et 15 ticks ne changent rien, le
+		/// wavedash se pose déjà à plat.</summary>
+		public float LandHandbrakeTicks = 0;
+		/// <summary>Wavedash simple (comme <c>Wavedash</c> de RedUtils : saut, à plat nez un peu relevé,
+		/// dodge AVANT juste avant le sol, réception à plat) au lieu de l'entrée de Titan quand il suffit
+		/// à atteindre <see cref="CruiseSpeed"/> : vitesse + <see cref="WaveGain"/> (+ <see cref="WaveBoostGain"/>
+		/// s'il reste du boost) ≥ CruiseSpeed. Gain attendu du dodge avant (uu/s) ; 0 = jamais de wavedash.</summary>
+		public float WaveGain = 450;
+		/// <summary>Gain (uu/s) que le boost peut ajouter pendant le vol du wavedash. Le boost n'est tenu
+		/// que tant que vitesse + <see cref="WaveGain"/> &lt; CruiseSpeed : juste ce qui manque. 0 = sans boost.</summary>
+		public float WaveBoostGain = 300;
+		/// <summary>Wavedash : nez visé pendant le vol (deg, + = haut).</summary>
+		public float WaveNoseDeg = 10;
+		/// <summary>Wavedash : hauteur (centre) sous laquelle part le dodge, en descente. Banc (5 déc.
+		/// 2026) : à 40 la voiture part en front flip avant de toucher (nez −36°) ; à 30, roues posées
+		/// 3 ticks après le dodge, 2286 uu/s gardés.</summary>
+		public float WaveDodgeZ = 30;
+		/// <summary>Wavedash : pas de dodge sous ce nez (deg) : un dodge avant nez piqué part en front flip.</summary>
+		public float WaveMinNoseDeg = -10;
+		/// <summary>Wavedash seulement si la cible est à moins de cet angle du nez (deg) ; sinon on tourne
+		/// au sol d'abord. Le dodge part droit devant : visé vers la cible, sa composante latérale
+		/// (amplifiée par la vitesse) fait poser la voiture en biais et coûte plus qu'elle ne corrige
+		/// (banc, 5 déc. 2026 : A0 2164 → 2131 uu/s à l'arrivée en visant).</summary>
+		public float WaveMaxAngleDeg = 5;
+		/// <summary>Durée du wavedash, du saut au contact (s ; banc : ≈ 0,95). Pas de wavedash si la cible
+		/// est plus près que vitesse de vol (boost compris) × durée : il se poserait après elle. On garde
+		/// alors l'entrée de Titan.</summary>
+		public float WaveTime = 0.95f;
 
 		// --- Entrées continues ---
 		/// <summary>Throttle pendant l'entrée et la chaîne (rejouer Titan avec throttle 0 : 4-5 dodges
 		/// rendus sur 9 au lieu de 7).</summary>
-		[ChainDashRange(0, 1)] public float ChainThrottle = 1;
+		public float ChainThrottle = 1;
 		/// <summary>1 : boost pendant la chaîne (Titan : non, plus de boost après l'entrée).</summary>
-		[ChainDashRange(0, 1, true)] public float ChainBoost = 0;
+		public float ChainBoost = 0;
 		/// <summary>1 : boost au sol (conduite, ligne de base) quand le nez est dans l'axe de la cible.</summary>
-		[ChainDashRange(0, 1, true)] public float UseBoost = 1;
+		public float UseBoost = 1;
 		/// <summary>Écart max (deg) entre le nez et la cible pour booster.</summary>
-		[ChainDashRange(5, 45)] public float BoostMaxAngleDeg = 20;
+		public float BoostMaxAngleDeg = 20;
 		/// <summary>Gain de braquage (steer = gain × écart de cap en rad).</summary>
-		[ChainDashRange(1, 8)] public float SteerGain = 3;
-
-		// ------------------------------------------------------------------ outils
-
-		private static readonly JsonSerializerOptions JsonOpts = new JsonSerializerOptions
-		{
-			IncludeFields = true,
-			WriteIndented = true,
-		};
-
-		/// <summary>Les réglages cherchables, dans l'ordre de déclaration.</summary>
-		public static IReadOnlyList<(FieldInfo Field, ChainDashRangeAttribute Range)> Searchable { get; } =
-			typeof(ChainDashParams).GetFields(BindingFlags.Public | BindingFlags.Instance)
-				.Select(f => (f, f.GetCustomAttribute<ChainDashRangeAttribute>()))
-				.Where(t => t.Item2 != null)
-				.ToList();
+		public float SteerGain = 3;
 
 		public ChainDashParams Clone() => (ChainDashParams)MemberwiseClone();
-
-		public string ToJson() => JsonSerializer.Serialize(this, JsonOpts);
-
-		public static ChainDashParams FromJson(string json) =>
-			JsonSerializer.Deserialize<ChainDashParams>(json, JsonOpts) ?? new ChainDashParams();
-
-		/// <summary>Lit un fichier ; null s'il n'existe pas.</summary>
-		public static ChainDashParams Load(string path) =>
-			File.Exists(path) ? FromJson(File.ReadAllText(path)) : null;
-
-		public void Save(string path)
-		{
-			Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
-			File.WriteAllText(path, ToJson());
-		}
-
-		/// <summary>
-		/// Dossier <c>ChainDash/</c> du dépôt, cherché en remontant depuis l'exécutable puis depuis le
-		/// dossier courant. Null si introuvable.
-		/// </summary>
-		public static string FindChainDashDir()
-		{
-			foreach (string root in new[] { AppContext.BaseDirectory, Environment.CurrentDirectory })
-			{
-				DirectoryInfo d = new DirectoryInfo(root);
-				for (int i = 0; i < 8 && d != null; i++, d = d.Parent)
-				{
-					string candidate = Path.Combine(d.FullName, "ChainDash");
-					if (File.Exists(Path.Combine(candidate, "scenarios.json")))
-						return candidate;
-				}
-			}
-			return null;
-		}
-
-		/// <summary>Réglages en usage : <c>ChainDash/params.json</c> s'il existe, sinon ceux du code.</summary>
-		public static ChainDashParams LoadDefault()
-		{
-			string dir = FindChainDashDir();
-			return (dir != null ? Load(Path.Combine(dir, "params.json")) : null) ?? new ChainDashParams();
-		}
-
-		/// <summary>Une ligne « Nom=valeur » par réglage cherchable.</summary>
-		public string Describe()
-		{
-			var sb = new StringBuilder();
-			foreach (var (f, r) in Searchable)
-			{
-				float v = (float)f.GetValue(this);
-				sb.Append(f.Name).Append('=')
-					.Append(v.ToString(r.Integer ? "0" : "0.###", CultureInfo.InvariantCulture)).Append(' ');
-			}
-			return sb.ToString().TrimEnd();
-		}
 	}
 
 	/// <summary>
 	/// Contrôleur du chaindash, <b>pur</b> : il ne lit que la voiture (<see cref="Car"/>, telle que le
 	/// paquet RLBot la donne) et la cible, et rend les entrées du tick. Pas de RUBot, pas de Field,
-	/// pas de Game : le banc hors jeu (RocketGPU) et le bot en jeu exécutent exactement ce code.
+	/// pas de Game : le banc hors jeu (RocketGPU, tests/chaindashes) et le bot en jeu exécutent
+	/// exactement ce code.
 	///
 	/// <para><b>Séquence de Titan</b> (replay 2875, vérifiée frame par frame, voir le skill
 	/// /chaindash) :</para>
@@ -355,6 +303,15 @@ namespace RedUtils
 		private float _entrySpeed;
 		private int _flatSide;
 		private float _rollRate, _noseRate, _roll, _nose, _lead;
+		private float _landHb;           // powerslide d'atterrissage restant (s)
+		private bool _wave;              // entrée en cours = wavedash simple (pas la séquence de Titan)
+
+		/// <summary>Wavedashes simples lancés (entrées adaptatives, voir <see cref="ChainDashParams.WaveGain"/>).</summary>
+		public int Waves { get; private set; }
+
+		/// <summary>Croisière : vitesse cible atteinte, plus de dash ni de boost (voir
+		/// <see cref="ChainDashParams.CruiseSpeed"/>).</summary>
+		public bool Cruising { get; private set; }
 
 		public ChainDashController(ChainDashParams p)
 		{
@@ -414,7 +371,18 @@ namespace RedUtils
 			// > 0 : cible à droite.
 			float err = MathF.Atan2(dir.Dot(rightFlat), dir.Dot(fwd));
 			float speed = car.Velocity.FlatLen();
-			bool stop = P.Enabled < 0.5f || speed >= P.StopSpeed || dist < P.MinDistance;
+			// Croisière (adaptatif) : vitesse cible atteinte -> plus de dash ; on n'en sort que si la
+			// vitesse retombe nettement. Seulement au sol (conduite) ou après un wavedash simple, qui se
+			// pose à plat : une chaîne de Titan arrêtée en plein balancement se pose penchée, rebondit et
+			// perd le supersonique (banc, 5 déc. 2026 : arrivées ≥ 2200 sur les tests longs 25 → 11) ;
+			// elle continue donc tant qu'elle tient, comme Titan à 2300.
+			if (P.Enabled >= 0.5f)
+			{
+				bool flat = State == Phase.Drive || (_wave && !_firstDash);
+				if (speed >= P.CruiseSpeed && flat) Cruising = true;
+				else if (speed < P.CruiseReEntrySpeed) Cruising = false;
+			}
+			bool stop = P.Enabled < 0.5f || speed >= P.StopSpeed || dist < P.MinDistance || Cruising;
 
 			var c = new Controller();
 
@@ -423,6 +391,12 @@ namespace RedUtils
 				case Phase.Drive:
 				{
 					GroundDrive(car, err, speed, ref c);
+					if (_landHb > 0f)
+					{
+						// Atterrissage du dernier dash : powerslide (garde la vitesse en se posant de biais).
+						c.Handbrake = true;
+						_landHb -= dt;
+					}
 					if (!car.IsGrounded)
 					{
 						// En l'air sans chaîne (départ en vol, rebond) : atterrir à plat, dans l'axe.
@@ -432,7 +406,14 @@ namespace RedUtils
 					bool upright = car.Up.z > 0.95f;
 					if (car.IsGrounded && MathF.Abs(car.Velocity.z) < P.EntrySettleVz) _settleTime += dt; else _settleTime = 0f;
 					bool settled = _groundTime >= 1.5f / TickRate && _settleTime >= Ticks(P.EntrySettleTicks);
-					if (!stop && speed < P.EntryMaxSpeed && upright && settled && MathF.Abs(err) < P.StartMaxAngleDeg * Deg && !_lastJump)
+					// Adaptatif : un seul wavedash suffit-il à passer en croisière ?
+					float boostGain = P.UseBoost >= 0.5f && car.Boost > 0 ? P.WaveBoostGain : 0f;
+					// Vitesse pendant le vol : le boost tenu jusqu'à ce que vitesse + gain du dodge suffise.
+					float flight = speed + Utils.Cap(P.CruiseSpeed - P.WaveGain - speed, 0f, boostGain);
+					bool wave = P.WaveGain > 0f && speed + P.WaveGain + boostGain >= P.CruiseSpeed
+						&& dist >= flight * P.WaveTime;
+					float maxAngle = wave ? P.WaveMaxAngleDeg : P.StartMaxAngleDeg;
+					if (!stop && speed < P.EntryMaxSpeed && upright && settled && MathF.Abs(err) < maxAngle * Deg && !_lastJump)
 					{
 						Enter(Phase.EntryJump);
 						_firstDash = true;
@@ -444,6 +425,8 @@ namespace RedUtils
 							: (err >= 0f ? 1 : -1);
 						_entryTrack = P.EntryTrack >= 0.5f && speed < P.EntryTrackMaxSpeed;
 						_entrySpeed = speed;
+						_wave = wave;
+						if (_wave) Waves++;
 						Entries++;
 						c.Jump = true;
 						c.Boost = false;
@@ -458,7 +441,8 @@ namespace RedUtils
 					c.Jump = _phaseTime < Ticks(P.EntryJumpTicks);
 					c.Throttle = P.ChainThrottle;
 					c.Steer = Utils.Cap(err * P.SteerGain, -1f, 1f);
-					EntryAttitude(car, dir, ref c);
+					if (_wave) Attitude(car, dir, P.WaveNoseDeg * Deg, 0f, ref c);
+					else EntryAttitude(car, dir, ref c);
 					if (!c.Jump)
 						Enter(Phase.Air);
 					break;
@@ -468,6 +452,21 @@ namespace RedUtils
 				{
 					c.Throttle = P.ChainThrottle;
 					c.Steer = Utils.Cap(err * P.SteerGain, -1f, 1f);
+
+					if (_firstDash && _wave)
+					{
+						// Wavedash simple : à plat, nez un peu relevé, boost seulement s'il manque de la
+						// vitesse, dodge avant juste avant le sol.
+						Attitude(car, dir, P.WaveNoseDeg * Deg, 0f, ref c);
+						c.Boost = P.UseBoost >= 0.5f && speed + P.WaveGain < P.CruiseSpeed && speed < 2290f;
+						bool canDodge = !car.IsGrounded && !_dashedSinceGround && !_lastJump;
+						bool trigger = car.Velocity.z < 0f && car.Location.z <= P.WaveDodgeZ && nose >= P.WaveMinNoseDeg * Deg;
+						if (canDodge && trigger)
+							Dodge(0, 0f, ref c);
+						else if (_leftGround && car.IsGrounded)
+							Enter(Phase.Drive); // reposé sans dodge (nez trop piqué) : à plat, on rend la main
+						break;
+					}
 
 					if (_firstDash)
 					{
@@ -495,7 +494,14 @@ namespace RedUtils
 					{
 						Attitude(car, dir, 0f, 0f, ref c);
 						if (car.IsGrounded)
+						{
+							if (Cruising && P.LandHandbrakeTicks > 0f)
+							{
+								_landHb = P.LandHandbrakeTicks / TickRate;
+								c.Handbrake = true;
+							}
 							Enter(Phase.Drive);
+						}
 						break;
 					}
 
@@ -559,7 +565,7 @@ namespace RedUtils
 					_entryCancel = false;
 				else if (!c.Jump)
 				{
-					c.Pitch = P.EntryCancel;
+					c.Pitch = _wave ? 0f : P.EntryCancel; // wavedash : dodge au ras du sol, pas de cancel
 					c.Yaw = 0f;
 					c.Roll = 0f;
 				}
@@ -665,7 +671,8 @@ namespace RedUtils
 		{
 			c.Steer = Utils.Cap(err * P.SteerGain, -1f, 1f);
 			c.Throttle = 1f;
-			c.Boost = P.UseBoost >= 0.5f && MathF.Abs(err) < P.BoostMaxAngleDeg * Deg && speed < 2290f;
+			// En croisière, le throttle tient la vitesse : pas de boost (Cruising reste faux à Enabled = 0).
+			c.Boost = P.UseBoost >= 0.5f && MathF.Abs(err) < P.BoostMaxAngleDeg * Deg && speed < 2290f && !Cruising;
 		}
 
 		/// <summary>
@@ -705,13 +712,26 @@ namespace RedUtils
 	}
 
 	/// <summary>
-	/// Action RedUtils autour de <see cref="ChainDashController"/> : va vers <see cref="Target"/> en
-	/// chaindash. Ne se termine pas d'elle-même (comme <c>Drive</c>) : l'appelant la remplace quand
-	/// la cible change ou qu'il veut faire autre chose. Interruptible seulement au sol.
+	/// Action RedUtils : va vers <see cref="Target"/> en chaindash. Utilisable par n'importe quel bot :
+	/// <code>
+	/// Action = new ChainDash(cible);              // réglages par défaut
+	/// Action = new ChainDash(cible, mesReglages); // ou ses propres ChainDashParams
+	/// </code>
+	/// <para><b>Adaptative</b> selon la vitesse au moment de partir, pour passer supersonique avec le
+	/// moins de boost possible :</para>
+	/// <list type="bullet">
+	/// <item>déjà à <see cref="ChainDashParams.CruiseSpeed"/> (2200) : throttle seul, ni dash ni boost ;</item>
+	/// <item>un wavedash suffit : un seul wavedash avant, à plat, juste le boost qui manque, puis
+	/// croisière ;</item>
+	/// <item>sinon : l'entrée de Titan puis la chaîne de micro-dashes sur les roues avant.</item>
+	/// </list>
+	/// <para>Ne se termine pas d'elle-même (comme <c>Drive</c>) : l'appelant la remplace quand la cible
+	/// change ou qu'il veut faire autre chose. Interruptible seulement au sol.
+	/// <see cref="Controller"/> expose l'état (phase, nombre de dashes, croisière).</para>
 	/// </summary>
 	public sealed class ChainDash : IAction
 	{
-		public bool Finished { get; private set; }
+		public bool Finished => false;
 		public bool Interruptible => _ctl.State == ChainDashController.Phase.Drive;
 
 		public Vec3 Target;
@@ -723,42 +743,15 @@ namespace RedUtils
 		public ChainDash(Vec3 target, ChainDashParams p = null)
 		{
 			Target = target;
-			_ctl = new ChainDashController(p ?? ChainDashParams.LoadDefault());
+			_ctl = new ChainDashController(p ?? new ChainDashParams());
 		}
-
-		/// <summary>Trace tick par tick en jeu (GoToBot) : une ligne CSV par appel, colonnes
-		/// <see cref="TraceHeader"/> (mêmes noms que la trace du banc, plus <c>dt</c>). Null : rien.</summary>
-		public static Action<string> TraceSink;
-
-		public const string TraceHeader =
-			"tick,t,phase,x,y,z,speed,vz,pitch_deg,roll_deg,grounded,has_jumped,has_flipped,is_flipping,"
-			+ "progress,lateral,in_throttle,in_steer,in_pitch,in_yaw,in_roll,in_jump,in_boost,dashes,chained,in_hb,dt";
-
-		private int _tick;
 
 		public void Run(RUBot bot)
 		{
 			float now = Game.Time;
 			float dt = _lastTime < 0f || now <= _lastTime ? 1f / 120f : now - _lastTime;
 			_lastTime = now;
-			Controller c = _ctl.Step(bot.Me, Target, dt);
-			bot.Controller = c;
-
-			if (TraceSink != null)
-			{
-				Car car = bot.Me;
-				static string F(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
-				float pitch = MathF.Asin(Utils.Cap(car.Forward.z, -1f, 1f)) * 180f / MathF.PI;
-				float roll = MathF.Atan2(-car.Right.z, car.Up.z) * 180f / MathF.PI;
-				// has_flipped : HasDoubleJumped du paquet (RLBot ne donne pas « dodge utilisé ») ; is_flipping inconnu.
-				TraceSink(string.Join(",",
-					_tick++, F(now), _ctl.State, F(car.Location.x), F(car.Location.y), F(car.Location.z),
-					F(car.Velocity.FlatLen()), F(car.Velocity.z), F(pitch), F(roll),
-					car.IsGrounded ? 1 : 0, car.HasJumped ? 1 : 0, car.HasDoubleJumped ? 1 : 0, "",
-					"", "",
-					F(c.Throttle), F(c.Steer), F(c.Pitch), F(c.Yaw), F(c.Roll), c.Jump ? 1 : 0, c.Boost ? 1 : 0,
-					_ctl.Dashes, _ctl.ChainedDashes, c.Handbrake ? 1 : 0, F(dt)));
-			}
+			bot.Controller = _ctl.Step(bot.Me, Target, dt);
 		}
 	}
 }

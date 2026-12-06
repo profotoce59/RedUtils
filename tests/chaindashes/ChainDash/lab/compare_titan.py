@@ -1,6 +1,6 @@
 # Titan (replay 2875, 30 Hz) contre la trace du banc, alignés sur le dodge d'entrée, avec hauteur des roues.
 import sys, os, json, math, csv
-ROOT = r"c:/Users/Romain/Documents/Codes/RLBot/hardcodBot/RedUtils"
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # tests/chaindashes
 sys.path.insert(0, os.path.join(ROOT, "ChainDash")); sys.path.insert(0, os.path.join(ROOT, "ChainDash", "lab"))
 import extract_scenarios as E
 from titan_replay_base import FR

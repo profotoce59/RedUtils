@@ -54,15 +54,15 @@
             "label": "gotobot: build",
             "command": "dotnet",
             "type": "process",
-            "args": ["build", "${workspaceFolder}/GoToBot/GoToBot.csproj", "-c", "Debug"],
+            "args": ["build", "${workspaceFolder}/tests/chaindashes/GoToBot/GoToBot.csproj", "-c", "Debug"],
             "problemMatcher": "$msCompile",
-            "detail": "Banc chaindash (hors Bot.sln). Voir ChainDash/README.md."
+            "detail": "Banc chaindash en jeu (hors Bot.sln). Voir tests/chaindashes/ChainDash/README.md."
         },
         {
             "label": "chaindash: build banc",
             "command": "dotnet",
             "type": "process",
-            "args": ["build", "${workspaceFolder}/ChainDashBench/ChainDashBench.csproj", "-c", "Release",
+            "args": ["build", "${workspaceFolder}/tests/chaindashes/ChainDashBench/ChainDashBench.csproj", "-c", "Release",
                      "--artifacts-path", "${workspaceFolder}/../chaindash-builds"],
             "problemMatcher": "$msCompile",
             "detail": "Banc hors jeu (RocketGPU CPU), construit hors du dépôt. Skill /chaindash."

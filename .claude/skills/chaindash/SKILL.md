@@ -1,6 +1,6 @@
 ---
 name: chaindash
-description: Boucle d'imitation du chaindash de Titan (saut + boost, bascule, dodge avant-gauche, puis dashes alternés sur les roues avant, sans saut) hors du jeu. Rejoue en parallèle, dans RocketGPU, les scénarios extraits des replays de Titan, avec le même contrôleur que le bot en jeu (RedUtils/Actions/ChainDash.cs). Compare la trace du bot à celle de Titan phase par phase, corrige la logique pour s'en rapprocher, n'affine les réglages qu'ensuite, garde ou annule selon la ressemblance puis le score, et note chaque itération dans ChainDash/JOURNAL.md. À utiliser pour « relance les tests chaindash », « ajuste le chaindash », « essaie ça sur le chaindash », « fais une itération », « cherche de meilleurs réglages ».
+description: Boucle d'imitation du chaindash de Titan (saut + boost, bascule, dodge avant-gauche, puis dashes alternés sur les roues avant, sans saut) hors du jeu. Rejoue en parallèle, dans RocketGPU, les scénarios extraits des replays de Titan, avec le même contrôleur que le bot en jeu (RedUtils/Actions/ChainDash.cs). Compare la trace du bot à celle de Titan phase par phase, corrige la logique pour s'en rapprocher, n'affine les réglages qu'ensuite, garde ou annule selon la ressemblance puis le score, et note chaque itération dans tests/chaindashes/ChainDash/JOURNAL.md. À utiliser pour « relance les tests chaindash », « ajuste le chaindash », « essaie ça sur le chaindash », « fais une itération », « cherche de meilleurs réglages ».
 ---
 
 # Chaindash : reproduire la séquence de Titan
@@ -73,7 +73,7 @@ roulis, tangage et lacet en °/s) :
 **Ce que dit la physique** (RocketSim `Car.cpp`, RocketGPU, `rglab.py`) :
 - **RocketGPU reproduit la chaîne de Titan** quand on lui rejoue l'état de Titan en vol (t = 0,60)
   et ses entrées : 7 dodges rendus d'affilée, z/nez/roulis/vitesse à quelques unités près
-  (`ChainDash/lab/titan_replay.py`). La physique n'est donc pas en cause, seule la politique l'est ;
+  (`tests/chaindashes/ChainDash/lab/titan_replay.py`). La physique n'est donc pas en cause, seule la politique l'est ;
 - le **contrôle aérien est coupé dès qu'une roue touche** ; sur les roues avant, seul le couple du
   dodge tourne la voiture et le stick de tangage ne sert qu'au cancel (`× (1 − |pitch|)`) ;
 - le dodge n'est rendu qu'à **3 roues** (`isOnGround`) ; un dodge en montée ou à plus de ≈ 35 uu
@@ -87,7 +87,7 @@ roulis, tangage et lacet en °/s) :
 - **dash diagonal depuis une voiture presque à plat** (3e dash de chaque coup d'envoi) : il ne
   tient que si la voiture a déjà commencé à basculer du côté du dash (≥ +0,5°) avec le nez ≥ −12° ;
   dashé dès le décollage, le nez pique et la voiture décolle. C'est lui qui donne la vitesse de Titan
-  (+450-500 uu/s contre +120-150 en latéral). Outils : `ChainDash/lab/restate.py` (repose RocketGPU
+  (+450-500 uu/s contre +120-150 en latéral). Outils : `tests/chaindashes/ChainDash/lab/restate.py` (repose RocketGPU
   dans l'état d'une trace du banc, exact) et `dash3.py` (grille depuis cet état) ;
 - **throttle à fond** compte (throttle 0 : 4-5 dodges sur 9 en rejouant Titan) ; **powerslide en
   continu nuit** (2/9), celui de Titan, ponctuel, aide un peu.
@@ -110,19 +110,24 @@ sur un cas de jeu (5325) :
 Ce critère passe avant le chrono. Une version plus rapide qui ne le respecte pas est **rejetée**.
 
 Ce skill est le mode d'emploi d'**une itération**. Romain va le relancer souvent : chaque
-itération repart du journal (`ChainDash/JOURNAL.md`) et y ajoute son entrée.
+itération repart du journal (`tests/chaindashes/ChainDash/JOURNAL.md`) et y ajoute son entrée.
 
-Contexte complet : `ChainDash/README.md` (extraction, scénarios, mesure d'arrivée).
+Contexte complet : `tests/chaindashes/ChainDash/README.md` (extraction, scénarios, mesure d'arrivée).
 
 ## Les pièces
 
 | Pièce | Rôle |
 |---|---|
-| `RedUtils/Actions/ChainDash.cs` | `ChainDashParams` (réglages et plages de recherche), `ChainDashController` (logique pure, ne lit que ce que le paquet RLBot donne), action `ChainDash` |
-| `ChainDash/params.json` | réglages retenus ; lus par le banc **et** par GoToBot en jeu. Absent : défauts du code |
-| `ChainDashBench/` | banc hors jeu : une arène RocketGPU par scénario, toutes en parallèle |
-| `GoToBot` + `--chaindash` | validation en jeu (entrée VS Code « GoToBot : ChainDash ») |
-| `ChainDash/JOURNAL.md` | une entrée par itération |
+| `RedUtils/Actions/ChainDash.cs` | **seule pièce du dépôt principal**, utilisable par n'importe quel bot : `ChainDashParams` (réglages, défauts = valeurs retenues), `ChainDashController` (logique pure, ne lit que ce que le paquet RLBot donne), action `ChainDash` |
+| `tests/chaindashes/` | **tout le reste** (tests) : |
+| ├ `ChainDash/` | scénarios, scripts Python, `lab/`, `JOURNAL.md`, `README.md`, sorties `bench/` et `results/` |
+| ├ `ChainDash/params.json` | réglages essayés ; lus par le banc **et** par GoToBot. Absent : défauts du code |
+| ├ `ChainDashBench/` | banc hors jeu : une arène RocketGPU par scénario, toutes en parallèle |
+| ├ `GoToBot/` + `--chaindash` | validation en jeu (entrée VS Code « GoToBot : ChainDash ») ; `ParamsIO.cs` (plages de recherche, params.json) et `Scenario.cs`, partagés avec le banc |
+| └ `replays_titan/`, `state_setting_chaindash.py` | replays sources ; départs écrits à la main (« GoToBot : ChainDash (manuel) ») |
+
+**Une version gardée passe dans les défauts du code** (`ChainDashParams`), pas seulement dans
+`params.json` : un bot qui fait `new ChainDash(cible)` n'utilise que les défauts.
 
 ## Règles
 
@@ -150,13 +155,13 @@ Contexte complet : `ChainDash/README.md` (extraction, scénarios, mesure d'arriv
 
 ### 0. Où en est-on ?
 
-Lis la fin de `ChainDash/JOURNAL.md` : dernier score, ce qui a été essayé, piste suivante. Lis
-aussi `ChainDash/params.json` s'il existe.
+Lis la fin de `tests/chaindashes/ChainDash/JOURNAL.md` : dernier score, ce qui a été essayé, piste suivante. Lis
+aussi `tests/chaindashes/ChainDash/params.json` s'il existe.
 
 ### 1. Construire le banc
 
 ```powershell
-dotnet build ChainDashBench/ChainDashBench.csproj -c Release --artifacts-path ../chaindash-builds
+dotnet build tests/chaindashes/ChainDashBench/ChainDashBench.csproj -c Release --artifacts-path ../chaindash-builds
 $bench = "../chaindash-builds/bin/ChainDashBench/release/ChainDashBench.exe"
 ```
 
@@ -165,7 +170,7 @@ demande pas de rebuild.
 
 ### 2. Mesurer l'état actuel
 
-Toujours depuis la racine du dépôt, qui sert à trouver `ChainDash/` :
+Toujours depuis la racine du dépôt (le banc y trouve `tests/chaindashes/ChainDash/`) :
 
 ```powershell
 & $bench eval
@@ -184,8 +189,8 @@ le dossier : `summary.txt` (tableau par scénario), `results.csv` et `params.jso
 **Jeu ↔ banc.** Rocket League doit tourner à **120 FPS ou plus** : RLBot envoie un paquet par image,
 à 60 FPS le bot tourne à 60 Hz (`dt` = 0,017 dans les traces en jeu) et la chaîne casse (banc
 équivalent : `--ctl-every 2`). À 120 Hz, la trace en jeu colle au banc **sans latence** (écart RMS
-0,4 sur 80 ticks). Les traces en jeu sont dans `ChainDash/results/trace_<date>/`, au format du banc
-(colonne `dt` en plus) ; `ChainDash/lab/compare_titan.py` les lit aussi. **En jeu, chaque contact au sol dure
+0,4 sur 80 ticks). Les traces en jeu sont dans `tests/chaindashes/ChainDash/results/trace_<date>/`, au format du banc
+(colonne `dt` en plus) ; `tests/chaindashes/ChainDash/lab/compare_titan.py` les lit aussi. **En jeu, chaque contact au sol dure
 un tick de moins qu'au banc** (2 au banc → 1 en jeu, 1 → 0 : le dodge n'est pas rendu) : la mesure
 qui compte est **`& $bench eval --min-contact 2`** (banc fidèle, il reproduit les essais en jeu
 scénario par scénario). Une version ne se garde que si elle tient au banc fidèle. Pour la robustesse,
@@ -195,7 +200,7 @@ mesurer aussi avec un départ perturbé comme en jeu après le state setting :
 **Tests longs : aller jusqu'au supersonique** (`--long`, depuis le 5 déc. 2026). Dans
 `scenarios.json`, chaque cas s'arrête là où Titan atteint 2200 uu/s : un bot un peu en retard arrive
 sous le supersonique, et une chaîne qui casse juste avant la cible passe inaperçue.
-`& $bench eval --min-contact 2 --long` joue `ChainDash/scenarios_long.json`
+`& $bench eval --min-contact 2 --long` joue `tests/chaindashes/ChainDash/scenarios_long.json`
 (`extend_scenarios.py` : cible repoussée de 1500 uu le long de la même direction, dans la limite de
 la ligne droite que Titan a vraiment faite ; référence = son franchissement dans le replay ; jeu
 ouvert allongé de 200-400 uu seulement) et des départs générés plus longs de 1500 uu. Colonnes
@@ -206,7 +211,7 @@ version ne se garde que si elle ne recule ni sur le court ni sur le long. En jeu
 
 **Départs lancés : la robustesse** (`--moving`, depuis le 5 déc. 2026). Les scénarios de Titan sont
 surtout des départs arrêtés. `& $bench eval --min-contact 2 --moving` joue
-`ChainDash/scenarios_moving.json` (`generate_moving.py`, graine 2026, 48 départs) : 400 à 2250 uu/s
+`tests/chaindashes/ChainDash/scenarios_moving.json` (`generate_moving.py`, graine 2026, 48 départs) : 400 à 2250 uu/s
 en 4 tranches égales ; au sol (25), en atterrissage (14 : z 25-60, vz −500 à −100, nez et roulis
 inclinés, rotation) ou en rebond de suspension (9) ; glissade ±12° ; cible à ±40° du nez, à
 1000-3000 uu ; boost 0-100. Référence = idéal en ligne droite avec boost, pas de Titan ; comparer
@@ -215,6 +220,13 @@ compare qu'à lui-même, et **une version ne se garde que si elle ne recule ni s
 long, ni sur les départs lancés.** Ne pas régénérer le fichier pour faire mieux (graine et tirages
 fixes, comme les 32 départs synth). En jeu : « GoToBot : ChainDash (départs lancés) » (la voiture
 tient le throttle pendant qu'elle se pose).
+
+**Départs écrits à la main** (`--manual`, depuis le 6 déc. 2026). Romain écrit ses départs dans
+`tests/chaindashes/state_setting_chaindash.py` (`TEST_STATES`) et les joue en jeu (« GoToBot :
+ChainDash (manuel) »). Au banc : `python tests/chaindashes/ChainDash/manual_to_bench.py` (à relancer
+après chaque modification de `TEST_STATES`), puis `& $bench eval --min-contact 2 --manual`
+(`scenarios_manuels.json`, référence = idéal en ligne droite avec boost). Ce score ne se compare
+qu'à lui-même.
 
 **Lire le score.** Il vaut temps ÷ temps idéal en ligne droite avec boost, moyenné avec le jeu
 ouvert compté ×3.
@@ -233,10 +245,10 @@ Toujours les deux mêmes cas de référence, **2875** (départ arrêté) et **53
 & $bench trace --id 2875
 & $bench trace --id 5325
 # subtr-actor-py est installé dans C:\Python315, côté utilisateur : pas de -I (il masque ce paquet)
-& C:\Python315\python.exe -X utf8 ChainDash/titan_sequence.py 892C16A8-2875 892C16A8-5325
+& C:\Python315\python.exe -X utf8 tests/chaindashes/ChainDash/titan_sequence.py 892C16A8-2875 892C16A8-5325
 ```
 
-**Rejouer Titan dans RocketGPU** (`ChainDash/lab/`, même interpréteur) : `titan_replay.py` pose
+**Rejouer Titan dans RocketGPU** (`tests/chaindashes/ChainDash/lab/`, même interpréteur) : `titan_replay.py` pose
 l'état de Titan en vol (t = 0,60 s sur 2875) et rejoue ses entrées ; `policy_sim.py` fait tourner
 une politique autonome depuis ce même état. Une règle de chaîne s'y valide avant d'être codée.
 
@@ -264,7 +276,7 @@ Analyse-le avec un petit script Python dans le scratchpad. Les questions à se p
   part dans la mauvaise direction ou trop tard.
 - La phase `Drive` revient-elle souvent ? Si oui, la chaîne casse et le bot relance par un saut.
 
-**Pour comprendre la mécanique elle-même**, hors du contrôleur : `ChainDash/rglab.py` (ctypes sur
+**Pour comprendre la mécanique elle-même**, hors du contrôleur : `tests/chaindashes/ChainDash/rglab.py` (ctypes sur
 RocketGPUC). Il pose une voiture dans un état précis (hauteur, vz, pitch, roll), envoie des
 entrées tick par tick et lit tout l'état, y compris `isOnGround`, `hasFlipped` et `isFlipping`. Il
 sert à écrire de petites expériences dans le scratchpad, par exemple une grille d'attitudes avec une
@@ -301,7 +313,7 @@ affiner les nombres :
 & $bench search --iters 1000 --save
 ```
 
-- Les plages `[ChainDashRange]` restent **resserrées autour des valeurs de Titan**. Par exemple :
+- Les plages (`ParamsIO.Ranges`, `tests/chaindashes/GoToBot/ParamsIO.cs`) restent **resserrées autour des valeurs de Titan**. Par exemple :
   roulis 10-35°, nez −20 à 0°, angle de dodge 30-90°, dodge d'entrée en descente uniquement. Pas
   de plages qui autorisent un autre mouvement, comme un dodge en montée.
 - Après la recherche, refais l'étape 3 sur le résultat. **Si la trace ne ressemble plus à Titan,
@@ -314,8 +326,9 @@ Le contrôleur ne doit lire que ce que le paquet RLBot donne en jeu :
 - jamais `has_flipped`, `jumpTime` ni rien d'autre qui vienne de RocketGPU. Ce que le banc trace
   sert au diagnostic, pas au contrôleur.
 
-Un nouveau réglage = un champ public + `[ChainDashRange(min, max)]`. La recherche le prend
-automatiquement.
+Un nouveau réglage = un champ public dans `ChainDashParams` + une entrée dans `ParamsIO.Ranges`
+(`tests/chaindashes/GoToBot/ParamsIO.cs`, partagé par le banc et GoToBot). La recherche le prend
+alors automatiquement.
 
 ### 5. Garder ou annuler
 
@@ -342,7 +355,7 @@ irrégularités de tick du vrai jeu. Après un vrai progrès :
 1. Romain compile `GoToBot` (tâche `gotobot: build`).
 2. Il lance l'entrée VS Code **« GoToBot : ChainDash »**, puis le match RLBot avec
    `GoToBot/GoToBot.cfg`.
-3. Les résultats arrivent dans `ChainDash/results/goto_chaindash_<date>.csv` (colonnes `mode` et
+3. Les résultats arrivent dans `tests/chaindashes/ChainDash/results/goto_chaindash_<date>.csv` (colonnes `mode` et
    `bot_dashes`).
 
 Compare-les au `results.csv` du banc, scénario par scénario. Un gros écart entre le banc et le jeu
@@ -350,7 +363,7 @@ est un résultat en soi : le noter, et chercher d'où il vient avant d'ajuster p
 
 ### 7. Journal
 
-Ajoute une entrée à `ChainDash/JOURNAL.md` :
+Ajoute une entrée à `tests/chaindashes/ChainDash/JOURNAL.md` :
 
 ```markdown
 ## <date> — <ce qui a été essayé, en une ligne>
@@ -359,7 +372,7 @@ Ajoute une entrée à `ChainDash/JOURNAL.md` :
 - Dashes enchaînés : <résumé>  ·  Décision : gardé / annulé
 - Constat : <ce que la trace a montré>
 - Piste suivante : <…>
-- Dossier : ChainDash/bench/<…>
+- Dossier : tests/chaindashes/ChainDash/bench/<…>
 ```
 
 ## Ce qu'il faut rendre à Romain

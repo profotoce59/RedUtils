@@ -16,7 +16,7 @@ HardcodeBot/
     │   └── Program.cs      # Entry point C#
     ├── RedUtils/
     │   ├── Bot.cs          # Base framework (RUBot)
-    │   ├── Actions/        # 15 actions disponibles
+    │   ├── Actions/        # Actions disponibles (dont ChainDash, utilisable par n'importe quel bot)
     │   ├── Objects/        # Car, Ball, Field, Game, Goal, Boost…
     │   ├── Math/           # Vec3, Mat3x3
     │   ├── Tools.cs
@@ -30,10 +30,13 @@ HardcodeBot/
     │   ├── collision_meshes/ # soccar/*.cmf (ignoré par git, recopié par build-native.ps1)
     │   └── build-native.ps1 # Construit tout le natif (clone RocketGPU dans ../refs)
     ├── Duel/                # Banc ancienne vs nouvelle version sans le jeu (skill /duel)
-    ├── ChainDash/           # Chaindashes de Titan : scenarios.json, params.json, JOURNAL.md (skill /chaindash)
-    ├── ChainDashBench/      # Banc chaindash hors jeu (RocketGPU CPU) : eval / search / trace
-    ├── GoToBot/             # Bot « va à la position » (Drive ou --chaindash) + banc state setting en jeu
-    ├── replays_titan/       # Replays sources (Titan)
+    ├── tests/
+    │   └── chaindashes/     # Tests de l'action ChainDash (skill /chaindash), hors du bot :
+    │       ├── ChainDash/       # scénarios de Titan, scripts, lab/, params.json, JOURNAL.md, bench/, results/
+    │       ├── ChainDashBench/  # Banc hors jeu (RocketGPU CPU) : eval / search / trace
+    │       ├── GoToBot/         # Bot « va à la position » (Drive ou --chaindash) + banc state setting en jeu
+    │       ├── replays_titan/   # Replays sources (Titan)
+    │       └── state_setting_chaindash.py # Départs écrits à la main (GoToBot --manual)
     ├── python_run_file.py   # Bridge Python → C# (ExecutableWithSocketAgent)
     └── Bot.cfg              # Config bot (nom, exe, python entry)
 ```
@@ -110,6 +113,7 @@ Les actions se reset si : terminées (`Finished`), ballon touché + action `Inte
 | `SpeedFlip` | Flip d'accélération |
 | `Wavedash` | Wavedash sur mur |
 | `Arrive` | Arrivée à une position cible |
+| `ChainDash` | Va vers une cible en chaindash adaptatif : wavedash seul s'il suffit à passer supersonique, sinon chaîne de micro-dashes (Titan), puis croisière au throttle. Pas encore utilisée par RedBot. Tests : `tests/chaindashes/` |
 | `Shot` | Classe abstraite de base pour les tirs |
 
 ## Objets principaux (RedUtils/Objects/)

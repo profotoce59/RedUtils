@@ -106,6 +106,8 @@ namespace Duel
 		public float[] PadRespawn;      // index RLBot -> durée de réapparition (s)
 		public int[] PadBigRg;          // index RocketGPU -> gros pad (contrôle de cohérence)
 		public byte[] FieldInfo;        // flatbuffer FieldInfo, partagé
+		public RGBVec3[] PadPosRlbot;   // positions des pads, ordre RLBot (observation de Necto)
+		public bool[] PadBigRlbot;      // gros pads, ordre RLBot
 	}
 
 	/// <summary>
@@ -124,6 +126,8 @@ namespace Duel
 
 		private readonly MatchRules _rules;
 		private readonly BotSide _old, _new;
+		/// <summary>Adversaire Necto à la place de l'ancienne version (--necto-model), sinon null.</summary>
+		private readonly NectoSide _necto;
 		private readonly int _n;
 		private readonly string[] _names;
 		private readonly int[] _teams;
@@ -146,6 +150,7 @@ namespace Duel
 		private readonly RGBPad[] _padsRlbot;
 
 		public BotSide Old => _old;
+		public NectoSide Necto => _necto;
 		public BotSide New => _new;
 		public int GoalsOld => _score[OldIsBlue ? 0 : 1];
 		public int GoalsNew => _score[OldIsBlue ? 1 : 0];
@@ -166,15 +171,21 @@ namespace Duel
 
 			int[] blue = new int[k], orange = new int[k];
 			for (int i = 0; i < k; i++) { blue[i] = i; orange[i] = k + i; }
-			_old = new BotSide(oldVersion, oldIsBlue ? blue : orange, oldIsBlue ? 0 : 1, rules.BotName, id);
+			int[] oldCars = oldIsBlue ? blue : orange;
+			// oldVersion null : l'adversaire est Necto (même place que l'ancienne version).
+			if (oldVersion != null)
+				_old = new BotSide(oldVersion, oldCars, oldIsBlue ? 0 : 1, rules.BotName, id);
+			else
+				_necto = new NectoSide(oldCars, oldIsBlue ? 0 : 1, _n, _teams);
 			_new = new BotSide(newVersion, oldIsBlue ? orange : blue, oldIsBlue ? 1 : 0, rules.BotName, id);
 
 			_names = new string[_n];
 			for (int i = 0; i < k; i++)
 			{
 				string name = i == 0 ? rules.BotName : $"{rules.BotName} ({i + 1})";
-				_names[blue[i]] = name;
-				_names[orange[i]] = name;
+				string necto = i == 0 ? "Necto" : $"Necto ({i + 1})";
+				_names[blue[i]] = _necto != null && oldIsBlue ? necto : name;
+				_names[orange[i]] = _necto != null && !oldIsBlue ? necto : name;
 			}
 
 			_prevTouch = new ulong[_n];
@@ -299,7 +310,7 @@ namespace Duel
 				CoreStub.Set(f, _rules.FieldInfo.Length, p + pred.Offset, pred.Count);
 				try
 				{
-					_old.Tick(packet, controls, controlOffset);
+					_old?.Tick(packet, controls, controlOffset);
 					_new.Tick(packet, controls, controlOffset);
 				}
 				finally
@@ -307,12 +318,16 @@ namespace Duel
 					CoreStub.Clear();
 				}
 			}
+			// Necto : observation ici (état de CE tick), réseau et commandes après, pour tous les matchs
+			// d'un coup (NectoBridge.Step).
+			_necto?.Prepare(cars, ball, _padsRlbot, _rules.PadPosRlbot, _rules.PadBigRlbot, now,
+				_kickoffPause && _roundActive);
 			return MatchEvent.None;
 		}
 
 		public void Dispose()
 		{
-			_old.Dispose();
+			_old?.Dispose();
 			_new.Dispose();
 			_prediction.Dispose();
 		}

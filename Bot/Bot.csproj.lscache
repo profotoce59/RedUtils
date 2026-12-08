@@ -62,6 +62,8 @@ obj/Debug/net10.0/
  .NETCoreApp,Version=v10.0.AssemblyAttributes.cs
  Bot.AssemblyInfo.cs
 Bot.cs
+PlacementStats.cs
+PossessionStats.cs
 Program.cs
 Rotation.cs
 ShotWatcher.cs

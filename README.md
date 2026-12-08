@@ -74,6 +74,22 @@ son propre dossier) et ajouter son `Bot.cfg` dans RLBotGUI comme un bot séparé
 même les faire s'affronter pour comparer les versions.
  ou powershell -ExecutionPolicy Bypass -File .\archive-version.ps1 protosv5.0.0
 
+### Un port par version (obligatoire pour les faire s'affronter)
+
+Chaque `Bot.exe` ouvre un serveur sur le port écrit dans son `Bot.cfg` (`[Bot Parameters]`
+`port`, lu par `python_run_file.py`). Si deux versions lancées ensemble dans RLBot ont le **même
+port**, le second `Bot.exe` ne peut pas ouvrir le sien et **toutes les voitures se connectent au
+premier** : elles jouent toutes le même code, et la comparaison ne mesure rien.
+
+- Version de dev (`RedUtils/`) : `36969`.
+- Archives (`../versions/`) : `36970`, `36971`… `archive-version.ps1` donne le premier port libre à
+  chaque nouvelle archive, avec le `python_run_file.py` actuel.
+- Archives créées avant ce mécanisme : `./archive-version.ps1 -FixPorts` (relançable sans risque :
+  ne touche que celles sans port, ou dont le port est déjà pris).
+
+Les `Bot.exe` archivés n'ont pas besoin d'être recompilés : ils lisent déjà le port en argument.
+Après un changement de port, redémarrer RLBotGUI (un vieux `Bot.exe` peut encore tenir l'ancien port).
+
 ### Nettoyer un worktree devenu inutile
 
 ```bash

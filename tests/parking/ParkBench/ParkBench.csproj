@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Banc « se garer » hors jeu : fait tourner ParkController (RedUtils/Actions/Park.cs) dans RocketGPU
+    (CPU), une arène par scénario, en parallèle, et vérifie que la voiture s'arrête sur la cible, nez
+    dans la direction voulue, dans les tolérances. Voir tests/parking/README.md.
+
+    Hors de Bot.sln volontairement. Construit hors du dépôt, dans ../parking-builds (option
+    artifacts-path de dotnet build) : voir tests/parking/README.md.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="RLBot.Framework" Version="2.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\RedUtils\RedUtils.csproj" />
+  </ItemGroup>
+
+  <!-- RocketGPUC (build CPU) et meshes : construits par native/build-native.ps1 (racine du dépôt). -->
+  <ItemGroup>
+    <RocketGPUCLib Include="$(MSBuildThisFileDirectory)..\..\..\native\RocketGPUC\build\**\RocketGPUC.dll" />
+    <RocketGPUMesh Include="$(MSBuildThisFileDirectory)..\..\..\native\collision_meshes\soccar\*.cmf" />
+  </ItemGroup>
+
+  <Target Name="CopyRocketGPUC" AfterTargets="Build">
+    <Copy SourceFiles="@(RocketGPUCLib)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(RocketGPUMesh)" DestinationFolder="$(OutDir)collision_meshes\soccar" SkipUnchangedFiles="true" />
+    <Warning Text="RocketGPUC.dll absent : lancer native/build-native.ps1 -SkipCuda."
+             Condition="'@(RocketGPUCLib)' == ''" />
+  </Target>
+
+</Project>

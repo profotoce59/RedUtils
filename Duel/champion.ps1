@@ -28,7 +28,9 @@ param(
     [Alias('Matches')][int]$MatchCount = 20,
     [string]$Results,
     [switch]$Force,
-    [int]$Keep = 5
+    [int]$Keep = 5,
+    # Backend de simulation de la calibration (transmis à run-duel.ps1).
+    [ValidateSet('cuda', 'cpu')][string]$Backend = 'cuda'
 )
 
 . (Join-Path $PSScriptRoot 'duel-common.ps1')
@@ -103,7 +105,7 @@ switch ($Command) {
         # durée d'une vague. Les duels suivants s'en servent pour annoncer ce qu'ils pourront détecter.
         $c = Get-Champion
         if (-not $c) { throw "Aucun champion. ./Duel/champion.ps1 init" }
-        & (Join-Path $PSScriptRoot 'run-duel.ps1') -Old champion -New champion -Fixed $MatchCount -Note "calibration A/A champion#$($c.id)"
+        & (Join-Path $PSScriptRoot 'run-duel.ps1') -Old champion -New champion -Fixed $MatchCount -Backend $Backend -Note "calibration A/A champion#$($c.id)"
         $last = (Get-Content $DuelHistoryFile -Encoding UTF8 | Select-Object -Last 1) | ConvertFrom-Json
         $res = Get-Content (Join-Path $last.results 'results.json') -Raw -Encoding UTF8 | ConvertFrom-Json
         $waveSeconds = @($res.waves | ForEach-Object { [double]$_.seconds })

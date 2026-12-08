@@ -245,7 +245,29 @@ namespace Bot
                 return;
             }
 
+            if (Fixes.ParkPlacement)
+            {
+                SetPark(destination, destination.FlatDirection(Ball.Location), intent);
+                return;
+            }
+
             SetArrive(destination, destination.FlatDirection(Ball.Location), intent);
+        }
+
+        /// <summary>
+        /// Se gare sur <paramref name="target"/>, nez vers <paramref name="faceDir"/> (<see cref="Park"/>,
+        /// <c>Fixes.ParkPlacement</c>). L'action en cours est seulement re-ciblée tant que l'intent ne change
+        /// pas : la recréer remettrait à zéro l'état du contrôleur (marche, créneau en cours).
+        /// </summary>
+        private void SetPark(Vec3 target, Vec3 faceDir, string intent)
+        {
+            if (Action is Park park && _intent == intent)
+            {
+                park.Target = target;
+                park.Direction = faceDir;
+                return;
+            }
+            SetAction(new Park(Me, target, faceDir), intent);
         }
 
         /// <summary>
@@ -262,6 +284,12 @@ namespace Bot
             if (detour != null)
             {
                 SetDrive(detour.Location, intent + "+Boost");
+                return;
+            }
+
+            if (Fixes.ParkPlacement)
+            {
+                SetPark(target, target.FlatDirection(Ball.Location), intent);
                 return;
             }
 
@@ -892,6 +920,74 @@ namespace Bot
             TraceShotSearch();
             WatchShotPose();
             TrackEta();
+            TrackPlacement();
+            TrackPossession(gameState, rawState, ourEta, theirEta, oppDist, role);
+        }
+
+        // --- Pertes de possession sans toucher (REDBOT_POSSESSION_STATS, voir PossessionStats.cs) ---
+        private PossessionStats _possessionStats;
+        private bool _possessionStatsCreated;
+
+        /// <summary>
+        /// Publie l'intent/l'action de ce bot pour l'équipe ; la voiture de plus petit index de l'équipe
+        /// tient le journal des épisodes. Lecture seule, n'influence aucune décision. Inerte sans la
+        /// variable d'environnement.
+        /// </summary>
+        private void TrackPossession(GameStateMode gameState, GameStateMode rawState, float ourEta, float theirEta, float oppDist, Role? role)
+        {
+            if (!PossessionStats.Enabled)
+                return;
+            PossessionStats.Post(Index, _intent, Action, role?.ToString());
+
+            bool logger = true;
+            foreach (Car tm in Teammates)
+                if (tm.Index < Index) logger = false;
+            if (!logger)
+                return;
+            if (!_possessionStatsCreated)
+            {
+                _possessionStats = PossessionStats.Create(Me.Name, Team, Index);
+                _possessionStatsCreated = true;
+            }
+            _possessionStats?.Update(this, gameState, rawState, ourEta, theirEta, oppDist);
+        }
+
+        // --- Mesure des placements (REDBOT_PLACEMENT_STATS, voir PlacementStats.cs) ---
+        private PlacementStats _placementStats;
+        private bool _placementStatsCreated;
+
+        /// <summary>
+        /// Transmet au traceur le placement en cours, s'il y en a un : l'intent et la cible de l'action
+        /// qui tourne. Lecture seule, n'influence aucune décision. Inerte sans la variable d'environnement.
+        /// </summary>
+        private void TrackPlacement()
+        {
+            if (!_placementStatsCreated)
+            {
+                _placementStats = PlacementStats.Create(Me.Name, Team, Index);
+                _placementStatsCreated = true;
+            }
+            if (_placementStats == null)
+                return;
+
+            string intent = null;
+            Vec3 target = Vec3.Zero;
+            switch (Action)
+            {
+                case Cover cover when _intent == "Couverture":
+                    intent = _intent; target = cover.Target; break;
+                case Park park when _intent is "Couverture" or "Arrive→Couverture" or "Arrive→BackupPos":
+                    intent = _intent; target = park.Target; break;
+                case Arrive arrive when _intent is "Arrive→Couverture" or "Arrive→BackupPos":
+                    intent = _intent; target = arrive.Target; break;
+                case Drive drive when _intent == "Drive→Shadow":
+                    intent = _intent; target = drive.Target; break;
+                case Rotate rotate:
+                    intent = "Rotation"; target = rotate.FinalTarget; break;
+            }
+            // Direction voulue une fois en place : vers la balle (ce que Cover/Arrive visent déjà).
+            Vec3 faceDir = intent != null ? target.FlatDirection(Ball.Location) : Vec3.Zero;
+            _placementStats.Update(Game.Time, DeltaTime, Me, intent, target, faceDir);
         }
 
         /// <summary>

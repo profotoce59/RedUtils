@@ -15,6 +15,36 @@ d'emploi côté Claude : le skill `/duel` (`.claude/skills/duel/SKILL.md`).
 La boucle complète (TODO → modification → duel → promotion ou annulation) est le skill
 `/todo-duel`.
 
+## Contre Necto
+
+```powershell
+./Duel/run-necto.ps1 -Smoke               # 2 matchs de 30 s + contrôle du portage de l'observation
+./Duel/run-necto.ps1 -Matches 40          # arbre de travail contre Necto
+```
+
+Necto (RLBotPack, bot RLGym) remplace l'ancienne version (`--necto-model`, `--necto-python`,
+`--necto-server`). Il faut que Necto soit installé dans RLBotGUI : le script prend son
+`necto-model.pt` et le Python de RLBotGUI, qui a torch.
+
+- **Code reproduit.** `Necto.cs` reprend en C# tout ce que fait `bot.py` autour du réseau :
+  - décodage façon `rlgym_compat` (`on_ground` tolérant 6 ticks, `has_flip` = pas de double saut) ;
+  - observation de `necto_obs.py`, avec ses particularités (minuterie de démo qui boucle, minuteries
+    de pads) ;
+  - une décision tous les 8 ticks, appliquée 7 ticks plus tard ;
+  - engagement codé en dur.
+- **Réseau.** Seul le réseau TorchScript tourne en Python (`necto/necto_server.py`). Il est appelé
+  une fois par tick du banc avec les observations en attente de tous les matchs, une observation à
+  la fois, comme dans RLBot.
+- **Contrôle.** `-Smoke` vide l'état et les observations d'une voiture Necto (`DUEL_NECTO_DUMP`).
+  `necto/check_obs.py` les rejoue dans le vrai `necto_obs.py` + `rlgym_compat` et compare les
+  observations et les actions du réseau. Mesuré : écart max 1e-5, 0 action différente sur environ
+  600 décisions.
+- **Écart connu.** L'engagement codé en dur démarre à la fin du compte à rebours. Le banc annonce
+  `IsKickoffPause` pendant le compte à rebours ; pris tel quel, la séquence (1,4 s) défilerait
+  voiture bloquée.
+- **Résultats.** Le bilan se lit comme un duel, Necto à la place du champion. Rien n'est promu ni
+  écrit dans l'historique.
+
 ## Champion
 
 Le **champion** est la meilleure version validée. C'est un build et l'instantané de sources qui l'a
@@ -133,6 +163,9 @@ Les deux dernières lignes de `run-duel.ps1` sont stables : `RESULTATS <dossier>
 | `BotHost.cs` | `AssemblyLoadContext` par version et par match, instanciation des bots |
 | `Native.cs` | `RocketGPUBatch` (pointeurs de fonction), stub RLBot, prédiction (`RocketGPUC`) |
 | `Stats.cs` | V/N/D, écart de buts et IC95 par paires, Elo, verdict |
+| `Necto.cs` | adversaire Necto : observation, cadence, engagement (C#) et pont vers le réseau (Python) |
+| `necto/necto_server.py`, `necto/check_obs.py` | réseau de Necto ; contrôle du portage de l'observation |
+| `run-necto.ps1` | matchs de l'arbre de travail (ou d'une autre version) contre Necto |
 | `run-duel.ps1` | duel champion / candidat : instantanés, builds Release hors dépôt, lancement, historique, promotion |
 | `champion.ps1` | champion courant : init, status, restore, calibrate, promote, clean |
 | `duel-common.ps1` | fonctions communes (versions, builds, natifs, registre du champion) |

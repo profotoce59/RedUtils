@@ -47,6 +47,48 @@ namespace RedUtils
 		/// <summary>How much time until we arrive at our destination</summary>
 		public float TimeRemaining { get; private set; }
 
+		// --- Prise de vitesse en ChainDash (Fixes.ChainDashTravel) ---
+		/// <summary>Réglages du ChainDash quand Drive a le droit de dépenser du boost (WasteBoost) : les
+		/// défauts retenus par les tests (tests/chaindashes).</summary>
+		private static readonly ChainDashParams ChainDashBoost = new ChainDashParams();
+		/// <summary>Sans WasteBoost : même manœuvre, sans boost — Drive ne boostait pas non plus.</summary>
+		private static readonly ChainDashParams ChainDashNoBoost = new ChainDashParams { UseBoost = 0 };
+		/// <summary>Temps de trajet minimal (s, même estimation que l'ancien garde-fou du wavedash) pour
+		/// lancer un ChainDash : l'entrée de Titan dodge à ≈ 0,63 s, le wavedash simple vole ≈ 0,95 s.</summary>
+		private const float ChainDashMinTime = 1.0f;
+		/// <summary>Si ChainDash n'a lancé aucune entrée au bout de ce temps (cible hors de l'axe,
+		/// voiture pas posée…), Drive reprend : ChainDash ne sait que rouler tout droit.</summary>
+		private const float ChainDashIdleTimeout = 0.25f;
+		/// <summary>Sous ce temps restant jusqu'à la cible (s), la chaîne est arrêtée même en vol : une
+		/// chaîne de Titan peut durer plusieurs secondes, et l'approche finale (freinage, saut d'un tir)
+		/// appartient à Drive et à l'action appelante.</summary>
+		private const float ChainDashStopTime = 0.5f;
+		/// <summary>Dépassement (uu/s) de TargetSpeed au-delà duquel la chaîne est arrêtée : Arrive dose
+		/// sa vitesse pour arriver à l'heure, la chaîne ne doit pas l'emporter au-delà.</summary>
+		private const float ChainDashOverspeed = 200f;
+		/// <summary>Temps passé dans le ChainDash en cours.</summary>
+		private float chainDashTime;
+
+		/// <summary>
+		/// La manœuvre ChainDash est-elle finie ? Au sol (phase Drive du contrôleur) : oui après au
+		/// moins une entrée — wavedash posé, chaîne cassée ou croisière atteinte —, si rien n'a été lancé
+		/// à temps, ou si la vitesse visée par Drive est atteinte. En vol aussi si la cible est trop
+		/// proche ou la vitesse trop au-dessus du pacing : Drive reprend et assure l'atterrissage.
+		/// </summary>
+		private bool ChainDashDone(RUBot bot, ChainDash chain)
+		{
+			ChainDashController ctl = chain.Controller;
+			float speed = bot.Me.Velocity.FlatLen();
+			if (ctl.State == ChainDashController.Phase.Drive)
+			{
+				if (ctl.Entries > 0 || chainDashTime > ChainDashIdleTimeout || bot.Me.Velocity.Dot(bot.Me.Forward) >= TargetSpeed)
+					return true;
+			}
+			if (speed > TargetSpeed + ChainDashOverspeed)
+				return true;
+			return bot.Me.Location.FlatDist(chain.Target) / MathF.Max(speed, 500f) < ChainDashStopTime;
+		}
+
 		/// <summary>Initializes a new drive action</summary>
 		/// <param name="target">The destination the car will drive to</param>
 		/// <param name="targetSpeed">The speed we intend to mantain while driving</param>
@@ -213,7 +255,20 @@ namespace RedUtils
 							// Garder aussi court que la mesure l'autorise : enchaîner vite est ce qui
 							// fait gagner de la vitesse. Ne pas monter « pour stabiliser » sans repasser
 							// le banc.
-							if (bot.Me.Location.z < 200 && bot.Me.IsGrounded && carSpeed > (bot.Me.Boost > 30 ? 800 : 1000) && bot.Me.Forward.FlatAngle(bot.Me.Location.Direction(finalTarget)) < 0.1f && timeOnGround > 0.1f)
+							if (Fixes.ChainDashTravel)
+							{
+								// Toute prise de vitesse passe par ChainDash : c'est lui qui choisit entre
+								// wavedash simple et chaîne de Titan (et plus tard s'il peut atteindre la
+								// cible). Pas de plancher de vitesse : la chaîne part de l'arrêt.
+								if (bot.Me.Location.z < 50 && bot.Me.IsGrounded && bot.Me.Up.z > 0.95f
+									&& bot.Me.Forward.FlatAngle(bot.Me.Location.Direction(finalTarget)) < 0.1f
+									&& timeOnGround > 0.1f && timeLeft > ChainDashMinTime)
+								{
+									Action = new ChainDash(finalTarget, WasteBoost ? ChainDashBoost : ChainDashNoBoost);
+									chainDashTime = 0f;
+								}
+							}
+							else if (bot.Me.Location.z < 200 && bot.Me.IsGrounded && carSpeed > (bot.Me.Boost > 30 ? 800 : 1000) && bot.Me.Forward.FlatAngle(bot.Me.Location.Direction(finalTarget)) < 0.1f && timeOnGround > 0.1f)
 							{
 								// On the ground: keep speedflips for far targets, otherwise wavedash.
 								// Variante BOOSTÉE si Boost>30 (paie dès v0=800), sinon sans-boost (dès v0=1000).
@@ -231,7 +286,7 @@ namespace RedUtils
 									Action = wavedash;
 								}
 							}
-							else if (bot.Me.Location.z > 100 && !bot.Me.HasDoubleJumped && (!bot.Me.IsGrounded || bot.Me.Velocity.Dot(Vec3.Up) < 200))
+							else if (!Fixes.ChainDashTravel && bot.Me.Location.z > 100 && !bot.Me.HasDoubleJumped && (!bot.Me.IsGrounded || bot.Me.Velocity.Dot(Vec3.Up) < 200))
 							{
 								// If we are on the wall, or if we are falling and have a dodge, look for a wavedash
 								Wavedash wavedash = new Wavedash(bot.Me.Location.FlatDirection(finalTarget));
@@ -255,6 +310,12 @@ namespace RedUtils
 					}
 				}
 			}
+			else if (Action is ChainDash chain && ChainDashDone(bot, chain))
+			{
+				// Manœuvre de ChainDash terminée (reposé au sol) : Drive reprend la conduite.
+				Action = null;
+				timeOnGround = 0;
+			}
 			else if (Action != null && Action.Finished)
 			{
 				// If our subaction has finished, reset it to null, and reset some other values
@@ -265,6 +326,12 @@ namespace RedUtils
 			else if (Action != null)
 			{
 				// If we currently have a subaction, run it
+				if (Action is ChainDash running)
+				{
+					// La cible de Drive peut bouger (SetDrive/Arrive la re-ciblent à chaque tick)
+					running.Target = Field.LimitToNearestSurface(Target);
+					chainDashTime += bot.DeltaTime;
+				}
 				Action.Run(bot);
 				if (Action is SpeedFlip)
 				{
@@ -273,8 +340,10 @@ namespace RedUtils
 				}
 			}
 
-			// Prevents this action from being interrupted during a dodge
-			Interruptible = Action == null || Action.Interruptible;
+			// Prevents this action from being interrupted during a dodge. Exception : ChainDash, dont une
+			// chaîne de Titan reste en l'air presque tout le temps et peut durer plusieurs secondes —
+			// sans elle, le bot ne déciderait plus rien (ni save, ni tir) pendant toute la chaîne.
+			Interruptible = Action == null || Action.Interruptible || Action is ChainDash;
 
 			if (Field.LimitToNearestSurface(bot.Me.Location).Dist(Field.LimitToNearestSurface(Target)) < 100)
 			{

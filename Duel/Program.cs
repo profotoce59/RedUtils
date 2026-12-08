@@ -37,6 +37,7 @@ namespace Duel
 			public double Precision = 0.30;     // demi-largeur d'IC95 visée, en buts/match
 			public double MaxMinutes;            // 0 = pas de budget temps
 			public string Accept = "better";     // better | noninferior
+			public string NectoModel, NectoPython, NectoServer;   // adversaire Necto à la place de --old
 			public double Margin = 0.20;         // marge de non-infériorité, en buts/match
 		}
 
@@ -97,7 +98,12 @@ namespace Duel
   --out DIR          dossier des résultats (défaut duel-results/<date>)
   --bot-name NAME    nom de la 1re voiture de chaque équipe (défaut MyBot)
   --bot-logs         garder la sortie console des bots (out/bots.log)
-  --max-speed X      plafonner à X fois le temps réel (0 = sans limite)";
+  --max-speed X      plafonner à X fois le temps réel (0 = sans limite)
+
+ Adversaire Necto (à la place de --old)
+  --necto-model F    necto-model.pt (RLBotPack)
+  --necto-python F   python.exe avec torch (celui de RLBotGUI)
+  --necto-server F   Duel/necto/necto_server.py";
 
 		private static Options Parse(string[] args)
 		{
@@ -138,11 +144,15 @@ namespace Duel
 					case "--bot-name": o.BotName = Next(); break;
 					case "--bot-logs": o.BotLogs = true; break;
 					case "--max-speed": o.MaxSpeed = Flt(); break;
+					case "--necto-model": o.NectoModel = Next(); break;
+					case "--necto-python": o.NectoPython = Next(); break;
+					case "--necto-server": o.NectoServer = Next(); break;
 					case "-h": case "--help": return null;
 					default: throw new ArgumentException($"option inconnue : {a}");
 				}
 			}
-			if (o.OldDir == null || o.NewDir == null) throw new ArgumentException("--old et --new sont obligatoires");
+			if ((o.OldDir == null && o.NectoModel == null) || o.NewDir == null) throw new ArgumentException("--new et (--old ou --necto-model) sont obligatoires");
+			if (o.NectoModel != null && (o.NectoPython == null || o.NectoServer == null)) throw new ArgumentException("--necto-model demande --necto-python et --necto-server");
 			if (o.TeamSize < 1 || o.TeamSize > 3) throw new ArgumentException("--team-size : 1 à 3");
 			if (o.Backend != "cuda" && o.Backend != "cpu") throw new ArgumentException("--backend : cuda ou cpu");
 			if (o.Accept != "better" && o.Accept != "noninferior") throw new ArgumentException("--accept : better ou noninferior");
@@ -181,9 +191,12 @@ namespace Duel
 			if (PredictionNative.Init(meshDir) != 0)
 				throw new InvalidOperationException("RocketGPUC (prédiction) : initialisation impossible, voir stderr.");
 
-			var oldV = new BotVersion(o.OldLabel ?? Label(o.OldDir), o.OldDir);
+			bool necto = o.NectoModel != null;
+			var oldV = necto ? null : new BotVersion(o.OldLabel ?? Label(o.OldDir), o.OldDir);
 			var newV = new BotVersion(o.NewLabel ?? Label(o.NewDir), o.NewDir);
-			Out.WriteLine($"champion  (ancienne) : {oldV.Label}  ({oldV.Dir})");
+			string oldLabel = necto ? "Necto" : oldV.Label;
+			string oppName = necto ? "Necto" : "champion";
+			Out.WriteLine(necto ? $"adversaire : Necto  ({o.NectoModel})" : $"champion  (ancienne) : {oldV.Label}  ({oldV.Dir})");
 			Out.WriteLine($"candidat  (nouvelle) : {newV.Label}  ({newV.Dir})");
 
 			int envs = Math.Min(o.Parallel, o.Wave);
@@ -194,6 +207,9 @@ namespace Duel
 				throw new FileNotFoundException($"{lib} absent : construire RocketGPUBatch ({o.Backend}) avec native/build-native.ps1, puis rebuilder Duel.");
 
 			using var sim = new BatchSim(lib, meshDir, envs, n, teams, seed);
+			using NectoBridge nectoNet = necto
+				? new NectoBridge(o.NectoPython, o.NectoServer, o.NectoModel, n, Path.Combine(outDir, "necto.log"))
+				: null;
 			string backend = sim.IsCuda ? "CUDA" : "CPU";
 			Out.WriteLine($"RocketGPU {backend} : {envs} arènes de {k}v{k}, vagues de {o.Wave} matchs, " +
 				$"{o.MinMatches} à {o.MaxMatches} matchs, précision visée ±{o.Precision.ToString("0.00", CultureInfo.InvariantCulture)} but/match, graine {seed}");
@@ -217,6 +233,7 @@ namespace Duel
 			var oldStats = new SideStats();
 			var newStats = new SideStats();
 			long recomputes = 0;
+			int nectoKickoffs = 0;
 			double simSeconds = 0;
 
 			var cars = new RGBCar[envs * n];
@@ -249,16 +266,17 @@ namespace Duel
 					Id = m.Id, PairId = m.PairId, OldIsBlue = m.OldIsBlue,
 					GoalsOld = m.GoalsOld, GoalsNew = m.GoalsNew, Overtime = m.WentToOvertime,
 					SimSeconds = m.SimSeconds, Kickoffs = m.Kickoffs, PredictionRecomputes = m.PredictionRecomputes,
-					ErrorsOld = m.Old.Errors, ErrorsNew = m.New.Errors,
+					ErrorsOld = m.Old?.Errors ?? 0, ErrorsNew = m.New.Errors,
 					KickoffSeed = m.KickoffSeed.ToString(CultureInfo.InvariantCulture),
 				});
-				oldStats.Add(m.Old);
+				if (m.Old != null) oldStats.Add(m.Old);
+				if (m.Necto != null) nectoKickoffs += m.Necto.KickoffsTaken;
 				newStats.Add(m.New);
 				recomputes += m.PredictionRecomputes;
 				simSeconds += m.SimSeconds;
 				Out.WriteLine($"  match {m.Id,3} (paire {m.PairId,3}, candidat en {(m.OldIsBlue ? "orange" : "bleu  ")}) : " +
-					$"candidat {m.GoalsNew} – {m.GoalsOld} champion{(m.WentToOvertime ? "  (prol.)" : "")}" +
-					$"{(m.Old.Errors + m.New.Errors > 0 ? $"  erreurs champion/candidat {m.Old.Errors}/{m.New.Errors}" : "")}");
+					$"candidat {m.GoalsNew} – {m.GoalsOld} {oppName}{(m.WentToOvertime ? "  (prol.)" : "")}" +
+					$"{((m.Old?.Errors ?? 0) + m.New.Errors > 0 ? $"  erreurs {oppName}/candidat {m.Old?.Errors ?? 0}/{m.New.Errors}" : "")}");
 				m.Dispose();
 				slots[e] = null;
 			}
@@ -312,6 +330,9 @@ namespace Duel
 						events[e] = m.Tick(new ReadOnlySpan<RGBCar>(cars, e * n, n), balls[e], envStates[e],
 							new ReadOnlySpan<RGBPad>(pads, e * sim.PadsPerEnv, sim.PadsPerEnv), controls, e * n);
 					});
+					// Necto : réseau sur les observations de ce tick, puis ses commandes (avant la gestion des
+					// buts / fins de match, qui libère les slots).
+					nectoNet?.Step(slots, controls, n);
 
 					bool anyGoal = false, anyNew = false;
 					for (int e = 0; e < envs; e++)
@@ -399,14 +420,14 @@ namespace Duel
 
 			// --- rapport ---
 			botLog.Flush();
-			string text = summary.Format(oldV.Label, newV.Label, oldStats, newStats, wall.Elapsed.TotalSeconds,
+			string text = summary.Format(oldLabel, newV.Label, oldStats, newStats, wall.Elapsed.TotalSeconds,
 				simSeconds, recomputes, backend);
 			Out.Write(text);
 			File.WriteAllText(Path.Combine(outDir, "summary.txt"), text);
 
 			var report = new
 			{
-				oldVersion = new { label = oldV.Label, dir = oldV.Dir },
+				oldVersion = new { label = oldLabel, dir = necto ? o.NectoModel : oldV.Dir },
 				newVersion = new { label = newV.Label, dir = newV.Dir },
 				options = new
 				{
@@ -431,6 +452,14 @@ namespace Duel
 					// IC infinis quand il n'y a qu'une paire.
 					NumberHandling = System.Text.Json.Serialization.JsonNumberHandling.AllowNamedFloatingPointLiterals,
 				}));
+			if (nectoNet != null)
+			{
+				string nl = string.Format(CultureInfo.InvariantCulture,
+					"Necto : {0} appels du réseau, {1} décisions, {2:0.0} s de calcul ; {3} engagements codés en dur pris\n",
+					nectoNet.Calls, nectoNet.Inferences, nectoNet.Seconds, nectoKickoffs);
+				Out.Write(nl);
+				File.AppendAllText(Path.Combine(outDir, "summary.txt"), nl);
+			}
 			Out.WriteLine($"résultats : {outDir}");
 			// Lignes stables, lues par run-duel.ps1 et le skill.
 			Out.WriteLine($"verdict : {summary.VerdictCode}");
@@ -462,6 +491,8 @@ namespace Duel
 				PadRespawn = order.Select(i => big[i] != 0 ? 10f : 4f).ToArray(),
 				PadBigRg = big,
 				FieldInfo = Packets.BuildFieldInfo(order.Select(i => pos[i]).ToArray(), order.Select(i => big[i] != 0).ToArray()),
+				PadPosRlbot = order.Select(i => pos[i]).ToArray(),
+				PadBigRlbot = order.Select(i => big[i] != 0).ToArray(),
 			};
 		}
 

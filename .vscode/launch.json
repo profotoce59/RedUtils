@@ -19,10 +19,10 @@
             "processName": "Bot"
         },
         {
-            "name": "Run state_setting_tests.py",
+            "name": "Run state_setting_possession.py",
             "type": "debugpy",
             "request": "launch",
-            "program": "${workspaceFolder}/state_setting_tests.py",
+            "program": "${workspaceFolder}/tests/possession/state_setting_necto.py",
             "python": "${workspaceFolder}/.venv/Scripts/python.exe",
             "console": "integratedTerminal",
             "cwd": "${workspaceFolder}"

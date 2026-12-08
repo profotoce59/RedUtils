@@ -348,5 +348,28 @@ namespace RedUtils
 		/// <para>En zone défensive, le repli d'origine est conservé.</para></summary>
 		public static bool OffensivePressing = true;
 
+		/// <summary>Feature — Toute prise de vitesse de <c>Drive</c> en chaindash (action <see cref="ChainDash"/>).
+		/// <para>Sans ce flag, <c>Drive</c> accélère avec ses propres manœuvres : speedflip, wavedash
+		/// (sol, mur, réception).</para>
+		/// <para>Avec le flag, là où <c>Drive</c> lançait un speedflip ou un wavedash pour prendre de la
+		/// vitesse, il lance un <c>ChainDash</c> en sous-action — c'est lui qui choisit wavedash simple
+		/// ou chaîne de Titan. Comme tous les déplacements passent par <c>Drive</c> (Arrive, Cover,
+		/// Rotate, GetBoost, tirs, Save, Fifty, Dribble…), tous en profitent. Plus de wavedash de mur ni
+		/// de réception. Sans <c>WasteBoost</c>, la chaîne se fait sans boost. Drive reprend la main au
+		/// sol après la manœuvre, ou en vol si la cible est à moins de 0,5 s ou la vitesse trop au-dessus
+		/// de <c>TargetSpeed</c>. Une chaîne n'est jamais un verrou : <c>Drive</c> reste interruptible
+		/// pendant qu'elle tourne. Inchangés : <c>AllowDodges = false</c> (aucun dash), le half-flip en
+		/// marche arrière, le speedflip du <c>Kickoff</c>.</para></summary>
+		public static bool ChainDashTravel = true;
+
+		/// <summary>Feature — Se garer sur les placements (action <see cref="Park"/>).
+		/// <para>Sans ce flag, le Support rejoint sa position de soutien avec <c>Arrive</c> (qui roule à
+		/// fond jusqu'au bout, dépasse le point et revient) et la couverture avec <c>Cover</c>.</para>
+		/// <para>Avec le flag, <c>MyBot.SetArriveVia</c> et <c>SetCover</c> passent par <c>Park</c> : la
+		/// voiture freine pour s'arrêter sur le point, nez vers la balle, dans les tolérances de
+		/// <c>ParkParams</c> (100 uu, 10°). Le détour par un pad de boost est conservé. Tests :
+		/// <c>tests/parking/</c>.</para></summary>
+		public static bool ParkPlacement = true;
+
 	}
 }
